@@ -1,0 +1,19 @@
+{
+  "_note": "Development station master. Coordinates are approximate and minTransferMinutes are editable assumptions. Verify before relying on them.",
+  "stations": [
+    { "code": "NGP",  "name": "Nagpur",             "state": "Maharashtra",   "location": { "lat": 21.1497, "lon": 79.0882 }, "isJunction": true,  "minTransferMinutes": 20, "nearbyStations": [] },
+    { "code": "BPL",  "name": "Bhopal Jn",          "state": "Madhya Pradesh","location": { "lat": 23.2662, "lon": 77.4128 }, "isJunction": true,  "minTransferMinutes": 25, "nearbyStations": [] },
+    { "code": "JHS",  "name": "Jhansi Jn",          "state": "Uttar Pradesh", "location": { "lat": 25.4510, "lon": 78.5780 }, "isJunction": true,  "minTransferMinutes": 25, "nearbyStations": [] },
+    { "code": "AGC",  "name": "Agra Cantt",         "state": "Uttar Pradesh", "location": { "lat": 27.1583, "lon": 77.9899 }, "isJunction": true,  "minTransferMinutes": 25, "nearbyStations": [] },
+    { "code": "MTJ",  "name": "Mathura Jn",         "state": "Uttar Pradesh", "location": { "lat": 27.4802, "lon": 77.6790 }, "isJunction": true,  "minTransferMinutes": 25, "nearbyStations": [] },
+    { "code": "NDLS", "name": "New Delhi",          "state": "Delhi",         "location": { "lat": 28.6425, "lon": 77.2194 }, "isJunction": true,  "minTransferMinutes": 40, "nearbyStations": ["NZM", "DLI"] },
+    { "code": "NZM",  "name": "Hazrat Nizamuddin",  "state": "Delhi",         "location": { "lat": 28.5883, "lon": 77.2578 }, "isJunction": true,  "minTransferMinutes": 35, "nearbyStations": ["NDLS", "DLI"] },
+    { "code": "DLI",  "name": "Delhi Jn",           "state": "Delhi",         "location": { "lat": 28.6613, "lon": 77.2285 }, "isJunction": true,  "minTransferMinutes": 35, "nearbyStations": ["NDLS", "NZM"] },
+    { "code": "UMB",  "name": "Ambala Cantt",       "state": "Haryana",       "location": { "lat": 30.3440, "lon": 76.8197 }, "isJunction": true,  "minTransferMinutes": 25, "nearbyStations": [] },
+    { "code": "LDH",  "name": "Ludhiana Jn",        "state": "Punjab",        "location": { "lat": 30.9060, "lon": 75.8678 }, "isJunction": true,  "minTransferMinutes": 25, "nearbyStations": [] },
+    { "code": "JUC",  "name": "Jalandhar City",     "state": "Punjab",        "location": { "lat": 31.3326, "lon": 75.5795 }, "isJunction": true,  "minTransferMinutes": 20, "nearbyStations": [] },
+    { "code": "ASR",  "name": "Amritsar Jn",        "state": "Punjab",        "location": { "lat": 31.6267, "lon": 74.8764 }, "isJunction": true,  "minTransferMinutes": 20, "nearbyStations": [] },
+    { "code": "CNB",  "name": "Kanpur Central",     "state": "Uttar Pradesh", "location": { "lat": 26.4535, "lon": 80.3507 }, "isJunction": true,  "minTransferMinutes": 30, "nearbyStations": [] },
+    { "code": "LKO",  "name": "Lucknow Charbagh",   "state": "Uttar Pradesh", "location": { "lat": 26.8319, "lon": 80.9229 }, "isJunction": true,  "minTransferMinutes": 30, "nearbyStations": [] }
+  ]
+}

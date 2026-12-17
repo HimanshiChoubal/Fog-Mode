@@ -1,0 +1,212 @@
+{
+  "version": "lgbm-q-20261216T135214Z",
+  "targetMode": "residual",
+  "features": [
+    "delay_lag1",
+    "delay_lag2",
+    "delay_lag3",
+    "delay_mean3",
+    "delay_max7",
+    "delay_change1",
+    "days_since_last_obs",
+    "upstream_delay_lag1",
+    "spread_forecast_min_c",
+    "spread_prev_min_c",
+    "vis_prev_min_m",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "train_type",
+    "station_code"
+  ],
+  "numeric": [
+    "delay_lag1",
+    "delay_lag2",
+    "delay_lag3",
+    "delay_mean3",
+    "delay_max7",
+    "delay_change1",
+    "days_since_last_obs",
+    "upstream_delay_lag1",
+    "spread_forecast_min_c",
+    "spread_prev_min_c",
+    "vis_prev_min_m",
+    "day_of_week",
+    "month",
+    "is_weekend"
+  ],
+  "categorical": [
+    "train_type",
+    "station_code"
+  ],
+  "categories": {
+    "train_type": [
+      "SHATABDI",
+      "SUPERFAST"
+    ],
+    "station_code": [
+      "AGC",
+      "ASR",
+      "BPL",
+      "JUC",
+      "LDH",
+      "MTJ",
+      "NDLS",
+      "NGP",
+      "NZM",
+      "UMB"
+    ]
+  },
+  "metrics": {
+    "mode": "residual",
+    "slices": {
+      "overall": {
+        "rows": 1970,
+        "maeModel": 19.78,
+        "maeBaseline": 23.27,
+        "gainMinutes": 3.49,
+        "gain95Range": [
+          0.96,
+          6.49
+        ]
+      },
+      "foggySeasonDecToFeb": {
+        "rows": 664,
+        "maeModel": 21.83,
+        "maeBaseline": 22.92,
+        "gainMinutes": 1.09,
+        "gain95Range": [
+          -3.46,
+          5.33
+        ]
+      },
+      "yesterdayWas60PlusMin": {
+        "rows": 211,
+        "maeModel": 63.83,
+        "maeBaseline": 82.73,
+        "gainMinutes": 18.91,
+        "gain95Range": [
+          -4.14,
+          41.5
+        ]
+      },
+      "yesterdayUnder30Min": {
+        "rows": 1477,
+        "maeModel": 12.36,
+        "maeBaseline": 13.4,
+        "gainMinutes": 1.04,
+        "gain95Range": [
+          0.74,
+          1.37
+        ]
+      }
+    },
+    "event": {
+      "eventDefinition": "delay of 60+ minutes",
+      "eventRows": 205,
+      "aucModelP50": 0.754,
+      "aucModelP90": 0.824,
+      "aucPersistence": 0.75
+    },
+    "beatsBaseline": true
+  },
+  "calibration": {
+    "method": "one-sided quantile offsets fitted on the latest training days",
+    "offsets": {
+      "p10": 0.01,
+      "p50": 0.0,
+      "p90": 49.19
+    },
+    "calibrationRows": 1172,
+    "calibrationDates": [
+      "2025-11-13",
+      "2026-01-17"
+    ],
+    "note": null,
+    "testCoverageBefore": {
+      "shareActualBelowP90": 0.872,
+      "shareActualBelowP10": 0.102,
+      "shareInsideP10toP90": 0.77
+    },
+    "testCoverageAfter": {
+      "shareActualBelowP90": 0.955,
+      "shareActualBelowP10": 0.104,
+      "shareInsideP10toP90": 0.851
+    },
+    "targets": {
+      "shareActualBelowP10": 0.1,
+      "shareActualBelowP90": 0.9,
+      "shareInsideP10toP90": 0.8
+    }
+  },
+  "topFeatures": [
+    [
+      "delay_change1",
+      0.274
+    ],
+    [
+      "delay_lag1",
+      0.274
+    ],
+    [
+      "station_code",
+      0.16
+    ],
+    [
+      "delay_lag3",
+      0.071
+    ],
+    [
+      "delay_max7",
+      0.047
+    ],
+    [
+      "delay_lag2",
+      0.045
+    ],
+    [
+      "delay_mean3",
+      0.042
+    ],
+    [
+      "day_of_week",
+      0.017
+    ]
+  ],
+  "data": {
+    "rows": 8225,
+    "trainRows": 6106,
+    "testRows": 2101,
+    "trainDates": [
+      "2025-02-09",
+      "2026-01-17"
+    ],
+    "testDates": [
+      "2026-01-19",
+      "2026-12-12"
+    ],
+    "gapDays": 1,
+    "includesMockData": false,
+    "features": [
+      "delay_lag1",
+      "delay_lag2",
+      "delay_lag3",
+      "delay_mean3",
+      "delay_max7",
+      "delay_change1",
+      "days_since_last_obs",
+      "upstream_delay_lag1",
+      "spread_forecast_min_c",
+      "spread_prev_min_c",
+      "vis_prev_min_m",
+      "day_of_week",
+      "month",
+      "is_weekend",
+      "train_type",
+      "station_code"
+    ],
+    "target": "target_delay",
+    "split": "by date (time-ordered), never random"
+  },
+  "trainedAt": "2026-12-16T13:52:14.195555+00:00"
+}

@@ -1,0 +1,112 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fog Mode data pipeline (runs on LocalStack)
+
+Parameters:
+  RawBucket:
+    Type: String
+    Default: fog-raw-snapshots
+  FeatureQueueName:
+    Type: String
+    Default: fog-feature-queue
+  ScheduleExpression:
+    Type: String
+    Default: rate(20 minutes)
+  WeatherScheduleExpression:
+    Type: String
+    Default: rate(1 hour)
+  SourceMode:
+    Type: String
+    Default: mock
+    AllowedValues:
+      - mock
+      - live
+  RunningStatusBaseUrl:
+    Type: String
+    Default: ""
+  RunningStatusApiKey:
+    Type: String
+    Default: ""
+  TrainNumbers:
+    Type: String
+    Default: "12723,12724,12615,12013,12014,12497"
+  LocalStackEndpoint:
+    Type: String
+    Default: ""
+  OpenSearchUrl:
+    Type: String
+    Default: "http://opensearch:9200"
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - arm64
+    Timeout: 60
+    MemorySize: 256
+
+Resources:
+  CollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fog-collector
+      CodeUri: functions/collector/
+      Handler: app.lambda_handler
+      Description: Polls train running status and stores raw snapshots in S3
+      Environment:
+        Variables:
+          RAW_BUCKET: !Ref RawBucket
+          FEATURE_QUEUE_NAME: !Ref FeatureQueueName
+          SOURCE_MODE: !Ref SourceMode
+          RUNNING_STATUS_BASE_URL: !Ref RunningStatusBaseUrl
+          RUNNING_STATUS_API_KEY: !Ref RunningStatusApiKey
+          TRAIN_NUMBERS: !Ref TrainNumbers
+          LOCALSTACK_ENDPOINT: !Ref LocalStackEndpoint
+      Events:
+        CollectorSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref ScheduleExpression
+            Name: fog-collector-schedule
+
+  WeatherFetcherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fog-weather-fetcher
+      CodeUri: functions/weather_fetcher/
+      Handler: app.lambda_handler
+      Description: Fetches visibility and weather per station from Open-Meteo
+      Timeout: 120
+      Environment:
+        Variables:
+          RAW_BUCKET: !Ref RawBucket
+          LOCALSTACK_ENDPOINT: !Ref LocalStackEndpoint
+          PAST_DAYS: "2"
+          FORECAST_DAYS: "2"
+      Events:
+        WeatherSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref WeatherScheduleExpression
+            Name: fog-weather-schedule
+
+  FeatureBuilderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fog-feature-builder
+      CodeUri: functions/feature_builder/
+      Handler: app.lambda_handler
+      Description: Indexes snapshots into OpenSearch and writes feature rows to S3
+      Timeout: 120
+      Environment:
+        Variables:
+          RAW_BUCKET: !Ref RawBucket
+          OPENSEARCH_URL: !Ref OpenSearchUrl
+          OPENSEARCH_INDEX_HISTORY: fog-delay-history
+          LOCALSTACK_ENDPOINT: !Ref LocalStackEndpoint
+      Events:
+        FeatureQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !Sub "arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:${FeatureQueueName}"
+            BatchSize: 5

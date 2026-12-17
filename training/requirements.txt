@@ -1,0 +1,6 @@
+opensearch-py
+boto3
+pandas
+numpy
+scikit-learn
+lightgbm

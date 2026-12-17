@@ -1,0 +1,149 @@
+{
+  "version": "lgbm-q-20261216T064521Z",
+  "features": [
+    "delay_lag1",
+    "delay_lag2",
+    "delay_lag3",
+    "delay_mean3",
+    "delay_max7",
+    "delay_change1",
+    "days_since_last_obs",
+    "history_days",
+    "upstream_delay_lag1",
+    "spread_forecast_min_c",
+    "spread_prev_min_c",
+    "vis_prev_min_m",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "train_type",
+    "station_code"
+  ],
+  "numeric": [
+    "delay_lag1",
+    "delay_lag2",
+    "delay_lag3",
+    "delay_mean3",
+    "delay_max7",
+    "delay_change1",
+    "days_since_last_obs",
+    "history_days",
+    "upstream_delay_lag1",
+    "spread_forecast_min_c",
+    "spread_prev_min_c",
+    "vis_prev_min_m",
+    "day_of_week",
+    "month",
+    "is_weekend"
+  ],
+  "categorical": [
+    "train_type",
+    "station_code"
+  ],
+  "categories": {
+    "train_type": [
+      "SHATABDI",
+      "SUPERFAST"
+    ],
+    "station_code": [
+      "AGC",
+      "ASR",
+      "BPL",
+      "JUC",
+      "LDH",
+      "MTJ",
+      "NDLS",
+      "NGP",
+      "NZM",
+      "UMB"
+    ]
+  },
+  "metrics": {
+    "testRows": 2101,
+    "comparedRows": 2044,
+    "maeModelMinutes": 24.71,
+    "maeBaselineMinutes": 25.03,
+    "foggySeasonRows": 654,
+    "foggySeasonMaeModel": 25.43,
+    "foggySeasonMaeBaseline": 22.61,
+    "severeDelayRows": 229,
+    "severeDelayMaeModel": 96.77,
+    "severeDelayMaeBaseline": 83.89,
+    "shareActualBelowP90": 0.918,
+    "shareInsideP10toP90": 0.659,
+    "targetShareBelowP90": 0.9,
+    "targetShareInsideBand": 0.8,
+    "beatsBaseline": false
+  },
+  "topFeatures": [
+    [
+      "delay_mean3",
+      0.249
+    ],
+    [
+      "station_code",
+      0.176
+    ],
+    [
+      "delay_lag1",
+      0.088
+    ],
+    [
+      "history_days",
+      0.083
+    ],
+    [
+      "delay_lag2",
+      0.067
+    ],
+    [
+      "delay_lag3",
+      0.062
+    ],
+    [
+      "delay_max7",
+      0.051
+    ],
+    [
+      "delay_change1",
+      0.047
+    ]
+  ],
+  "data": {
+    "rows": 8225,
+    "trainRows": 6106,
+    "testRows": 2101,
+    "trainDates": [
+      "2025-02-09",
+      "2026-01-17"
+    ],
+    "testDates": [
+      "2026-01-19",
+      "2026-12-12"
+    ],
+    "gapDays": 1,
+    "includesMockData": false,
+    "features": [
+      "delay_lag1",
+      "delay_lag2",
+      "delay_lag3",
+      "delay_mean3",
+      "delay_max7",
+      "delay_change1",
+      "days_since_last_obs",
+      "history_days",
+      "upstream_delay_lag1",
+      "spread_forecast_min_c",
+      "spread_prev_min_c",
+      "vis_prev_min_m",
+      "day_of_week",
+      "month",
+      "is_weekend",
+      "train_type",
+      "station_code"
+    ],
+    "target": "target_delay",
+    "split": "by date (time-ordered), never random"
+  },
+  "trainedAt": "2026-12-16T06:45:21.579651+00:00"
+}

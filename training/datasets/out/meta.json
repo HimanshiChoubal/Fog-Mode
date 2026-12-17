@@ -1,0 +1,35 @@
+{
+  "rows": 8225,
+  "trainRows": 6106,
+  "testRows": 2101,
+  "trainDates": [
+    "2025-02-09",
+    "2026-01-17"
+  ],
+  "testDates": [
+    "2026-01-19",
+    "2026-12-12"
+  ],
+  "gapDays": 1,
+  "includesMockData": false,
+  "features": [
+    "delay_lag1",
+    "delay_lag2",
+    "delay_lag3",
+    "delay_mean3",
+    "delay_max7",
+    "delay_change1",
+    "days_since_last_obs",
+    "upstream_delay_lag1",
+    "spread_forecast_min_c",
+    "spread_prev_min_c",
+    "vis_prev_min_m",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "train_type",
+    "station_code"
+  ],
+  "target": "target_delay",
+  "split": "by date (time-ordered), never random"
+}

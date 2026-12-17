@@ -1,0 +1,48 @@
+server:
+  port: ${BACKEND_PORT:8080}
+
+spring:
+  application:
+    name: fog-mode-backend
+  thymeleaf:
+    cache: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+fog:
+  aws:
+    region: ${AWS_DEFAULT_REGION:ap-south-1}
+    endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
+    access-key: ${AWS_ACCESS_KEY_ID:test}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+    raw-bucket: ${S3_BUCKET_RAW:fog-raw-snapshots}
+    models-bucket: ${S3_BUCKET_MODELS:fog-model-artifacts}
+    users-table: ${DDB_TABLE_USERS:fog_users}
+    journeys-table: ${DDB_TABLE_JOURNEYS:fog_journeys}
+    predictions-table: ${DDB_TABLE_PREDICTIONS:fog_predictions}
+    feedback-table: ${DDB_TABLE_FEEDBACK:fog_feedback}
+    features-queue: ${SQS_QUEUE_FEATURES:fog-feature-queue}
+  opensearch:
+    url: ${OPENSEARCH_URL:http://localhost:9201}
+    timetable-index: ${OPENSEARCH_INDEX_TIMETABLE:fog-timetable}
+    history-index: ${OPENSEARCH_INDEX_HISTORY:fog-delay-history}
+    stations-index: ${OPENSEARCH_INDEX_STATIONS:fog-stations}
+  services:
+    ml-url: ${ML_SERVICE_URL:http://localhost:8000}
+    agent-url: ${AGENT_SERVICE_URL:http://localhost:8001}
+    internal-token: ${INTERNAL_SERVICE_TOKEN:change-me-to-a-long-random-string}
+  risk:
+    miss-threshold: ${MISS_PROBABILITY_THRESHOLD:0.40}
+    monte-carlo-samples: ${MONTE_CARLO_SAMPLES:5000}
+  seed:
+    admin-email: ${SEED_ADMIN_EMAIL:admin@fogmode.local}
+    admin-password: ${SEED_ADMIN_PASSWORD:ChangeMe123!}
+    demo-email: ${SEED_DEMO_EMAIL:demo@fogmode.local}
+    demo-password: ${SEED_DEMO_PASSWORD:Demo12345!}

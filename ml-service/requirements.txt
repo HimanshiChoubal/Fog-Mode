@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pydantic
+opensearch-py
+lightgbm
+pandas
+numpy
+boto3

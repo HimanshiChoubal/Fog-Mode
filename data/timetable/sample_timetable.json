@@ -1,0 +1,83 @@
+{
+  "_note": "SAMPLE DATA FOR DEVELOPMENT ONLY. Train numbers and names are real, but all times, distances, running days and partial routes are illustrative placeholders. Replace with the real timetable before judging any prediction.",
+  "trains": [
+    {
+      "trainNumber": "12723",
+      "trainName": "Telangana Express",
+      "trainType": "SUPERFAST",
+      "runsOn": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "stops": [
+        { "stationCode": "NGP",  "arrival": null,    "departure": "16:50", "dayOffset": 0, "distanceKm": 0 },
+        { "stationCode": "BPL",  "arrival": "22:30", "departure": "22:40", "dayOffset": 0, "distanceKm": 390 },
+        { "stationCode": "JHS",  "arrival": "02:30", "departure": "02:40", "dayOffset": 1, "distanceKm": 780 },
+        { "stationCode": "AGC",  "arrival": "05:45", "departure": "05:50", "dayOffset": 1, "distanceKm": 1000 },
+        { "stationCode": "NDLS", "arrival": "09:30", "departure": null,    "dayOffset": 1, "distanceKm": 1090 }
+      ]
+    },
+    {
+      "trainNumber": "12724",
+      "trainName": "Telangana Express (return)",
+      "trainType": "SUPERFAST",
+      "runsOn": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "stops": [
+        { "stationCode": "NDLS", "arrival": null,    "departure": "15:30", "dayOffset": 0, "distanceKm": 0 },
+        { "stationCode": "AGC",  "arrival": "19:05", "departure": "19:10", "dayOffset": 0, "distanceKm": 90 },
+        { "stationCode": "JHS",  "arrival": "22:30", "departure": "22:40", "dayOffset": 0, "distanceKm": 310 },
+        { "stationCode": "BPL",  "arrival": "02:45", "departure": "02:55", "dayOffset": 1, "distanceKm": 700 },
+        { "stationCode": "NGP",  "arrival": "08:40", "departure": null,    "dayOffset": 1, "distanceKm": 1090 }
+      ]
+    },
+    {
+      "trainNumber": "12615",
+      "trainName": "Grand Trunk Express",
+      "trainType": "SUPERFAST",
+      "runsOn": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "stops": [
+        { "stationCode": "NGP",  "arrival": null,    "departure": "13:10", "dayOffset": 0, "distanceKm": 0 },
+        { "stationCode": "BPL",  "arrival": "19:20", "departure": "19:30", "dayOffset": 0, "distanceKm": 390 },
+        { "stationCode": "JHS",  "arrival": "23:40", "departure": "23:50", "dayOffset": 0, "distanceKm": 780 },
+        { "stationCode": "AGC",  "arrival": "03:30", "departure": "03:35", "dayOffset": 1, "distanceKm": 1000 },
+        { "stationCode": "NDLS", "arrival": "06:50", "departure": null,    "dayOffset": 1, "distanceKm": 1090 }
+      ]
+    },
+    {
+      "trainNumber": "12013",
+      "trainName": "Amritsar Shatabdi",
+      "trainType": "SHATABDI",
+      "runsOn": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "stops": [
+        { "stationCode": "NDLS", "arrival": null,    "departure": "07:20", "dayOffset": 0, "distanceKm": 0 },
+        { "stationCode": "UMB",  "arrival": "10:00", "departure": "10:02", "dayOffset": 0, "distanceKm": 200 },
+        { "stationCode": "LDH",  "arrival": "11:30", "departure": "11:32", "dayOffset": 0, "distanceKm": 310 },
+        { "stationCode": "JUC",  "arrival": "12:25", "departure": "12:27", "dayOffset": 0, "distanceKm": 370 },
+        { "stationCode": "ASR",  "arrival": "13:35", "departure": null,    "dayOffset": 0, "distanceKm": 450 }
+      ]
+    },
+    {
+      "trainNumber": "12014",
+      "trainName": "Amritsar Shatabdi (return)",
+      "trainType": "SHATABDI",
+      "runsOn": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "stops": [
+        { "stationCode": "ASR",  "arrival": null,    "departure": "17:05", "dayOffset": 0, "distanceKm": 0 },
+        { "stationCode": "JUC",  "arrival": "18:00", "departure": "18:02", "dayOffset": 0, "distanceKm": 80 },
+        { "stationCode": "LDH",  "arrival": "19:00", "departure": "19:02", "dayOffset": 0, "distanceKm": 140 },
+        { "stationCode": "UMB",  "arrival": "20:55", "departure": "20:57", "dayOffset": 0, "distanceKm": 250 },
+        { "stationCode": "NDLS", "arrival": "23:05", "departure": null,    "dayOffset": 0, "distanceKm": 450 }
+      ]
+    },
+    {
+      "trainNumber": "12497",
+      "trainName": "Shan-e-Punjab Express",
+      "trainType": "SUPERFAST",
+      "runsOn": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "stops": [
+        { "stationCode": "NDLS", "arrival": null,    "departure": "15:15", "dayOffset": 0, "distanceKm": 0 },
+        { "stationCode": "UMB",  "arrival": "18:10", "departure": "18:12", "dayOffset": 0, "distanceKm": 200 },
+        { "stationCode": "LDH",  "arrival": "20:00", "departure": "20:05", "dayOffset": 0, "distanceKm": 310 },
+        { "stationCode": "JUC",  "arrival": "21:00", "departure": "21:02", "dayOffset": 0, "distanceKm": 370 },
+        { "stationCode": "ASR",  "arrival": "22:45", "departure": null,    "dayOffset": 0, "distanceKm": 450 }
+      ]
+    }
+  ]
+}

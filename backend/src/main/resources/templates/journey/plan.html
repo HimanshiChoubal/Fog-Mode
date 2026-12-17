@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Plan journey')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container">
+    <h1>Plan a journey</h1>
+    <p class="muted">Enter your trains. Add a second leg to check a connection.</p>
+
+    <div class="alert alert-error" th:if="${!#lists.isEmpty(errors)}">
+        <ul class="plain-list">
+            <li th:each="e : ${errors}" th:text="${e}">Error</li>
+        </ul>
+    </div>
+
+    <form th:action="@{/journeys/plan}" th:object="${form}" method="post" class="card form" novalidate>
+        <label>Travel date (the day you board your first train)
+            <input type="date" th:field="*{travelDate}">
+        </label>
+
+        <div class="leg-row" th:each="i : ${#numbers.sequence(0, 2)}">
+            <strong>
+                Leg <span th:text="${i + 1}">1</span>
+                <span class="muted" th:if="${i > 0}">(optional)</span>
+            </strong>
+            <div class="leg-grid">
+                <label>Train number
+                    <input type="text" th:field="*{legs[__${i}__].trainNumber}"
+                           placeholder="12723" maxlength="5" inputmode="numeric">
+                </label>
+                <label>Board at (code)
+                    <input type="text" class="station-input" th:field="*{legs[__${i}__].boardStation}"
+                           list="stations" placeholder="NGP" maxlength="6">
+                </label>
+                <label>Get off at (code)
+                    <input type="text" class="station-input" th:field="*{legs[__${i}__].alightStation}"
+                           list="stations" placeholder="NDLS" maxlength="6">
+                </label>
+            </div>
+        </div>
+
+        <datalist id="stations">
+            <option th:each="s : ${stations}" th:value="${s.code()}" th:text="${s.name()}"></option>
+        </datalist>
+
+        <button type="submit" class="btn btn-primary">Check journey</button>
+    </form>
+</main>
+</body>
+</html>

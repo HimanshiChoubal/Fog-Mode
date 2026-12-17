@@ -1,0 +1,42 @@
+# Secrets
+.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Java / Maven
+target/
+*.class
+*.jar
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SAM / build output
+.aws-sam/
+pipeline/.aws-sam/
+
+# Local data and artifacts
+data/sample-snapshots/*.json
+data/raw/
+models/*.txt
+models/*.pkl
+models/*.joblib
+*.log
+
+# Docker volumes
+infra/volumes/

@@ -1,0 +1,11 @@
+{
+  "method": "persistence",
+  "pairs": 8243,
+  "maeMinutes": 22.91,
+  "shareActualBelowP90": 0.946,
+  "targetShareBelowP90": 0.9,
+  "shareInsideP10toP90": 0.799,
+  "targetShareInsideBand": 0.8,
+  "includesMockData": false,
+  "reliable": true
+}

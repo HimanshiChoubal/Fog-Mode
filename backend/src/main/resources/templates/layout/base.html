@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Fog Mode'">Fog Mode</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/htmx.min.js}" defer></script>
+</head>
+<body>
+
+<nav th:fragment="navbar" class="navbar">
+    <a class="brand" th:href="@{/}">Fog Mode</a>
+    <div class="nav-links">
+        <th:block th:if="${currentUserEmail != null}">
+            <a th:href="@{/}">Home</a>
+            <a th:if="${isAdmin}" th:href="@{/admin}">Admin</a>
+            <span class="nav-user" th:text="${currentUserEmail}">user@example.com</span>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-link">Log out</button>
+            </form>
+        </th:block>
+        <th:block th:if="${currentUserEmail == null}">
+            <a th:href="@{/login}">Log in</a>
+            <a th:href="@{/register}">Register</a>
+        </th:block>
+    </div>
+</nav>
+
+</body>
+</html>

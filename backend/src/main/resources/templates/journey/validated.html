@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Journey check')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container">
+    <h1>Your journey</h1>
+    <p class="muted">
+        Travel date:
+        <span th:text="${#temporals.format(journey.travelDate(), 'EEE, dd MMM yyyy')}">date</span>
+    </p>
+
+    <div class="alert alert-error" th:each="w : ${assessment.warnings()}" th:text="${w}">Warning</div>
+
+    <div class="card">
+        <h2>Your trains (scheduled times)</h2>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Leg</th>
+                <th>Train</th>
+                <th>From</th>
+                <th>Departs</th>
+                <th>To</th>
+                <th>Arrives</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="leg : ${journey.legs()}">
+                <td th:text="${leg.number()}">1</td>
+                <td>
+                    <span th:text="${leg.trainNumber()}">12723</span>
+                    <span class="muted" th:text="${leg.trainName()}">Name</span>
+                </td>
+                <td th:text="${leg.boardName() + ' (' + leg.boardCode() + ')'}">From</td>
+                <td th:text="${#temporals.format(leg.scheduledDeparture(), 'dd MMM HH:mm')}">time</td>
+                <td th:text="${leg.alightName() + ' (' + leg.alightCode() + ')'}">To</td>
+                <td th:text="${#temporals.format(leg.scheduledArrival(), 'dd MMM HH:mm')}">time</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" th:each="c, st : ${journey.connections()}"
+         th:with="risk=${assessment.connections().get(st.index)}, alt=${alternatives.get(st.index)}">
+        <h2>
+            Change at <span th:text="${c.arriveStationName()}">Station</span>
+            <span class="badge" th:classappend="${'badge-' + risk.level()}" th:text="${risk.label()}">Label</span>
+        </h2>
+
+        <p>
+            Scheduled: arrive
+            <strong th:text="${#temporals.format(c.scheduledArrival(), 'dd MMM HH:mm')}">time</strong>,
+            next train leaves
+            <strong th:text="${#temporals.format(c.scheduledDeparture(), 'dd MMM HH:mm')}">time</strong>
+            (gap <strong th:text="${c.scheduledBufferMinutes()}">0</strong> min,
+            <strong th:text="${c.minTransferMinutes()}">0</strong> min needed to change).
+        </p>
+
+        <th:block th:if="${risk.hasEstimate()}">
+            <p class="risk-line">
+                Chance of missing this connection:
+                <strong th:text="${risk.missPercent() + '%'}">0%</strong>
+            </p>
+            <p th:text="${'Train ' + risk.arrivalDelay().trainNumber() + ' reaches ' + c.arriveStationCode()
+                + ' about ' + risk.arrivalDelay().p50() + ' min late (usual range '
+                + risk.arrivalDelay().p10() + ' to ' + risk.arrivalDelay().p90() + ' min).'}">arrival</p>
+            <p th:text="${'Train ' + risk.departureDelay().trainNumber() + ' leaves ' + c.departStationCode()
+                + ' about ' + risk.departureDelay().p50() + ' min late (usual range '
+                + risk.departureDelay().p10() + ' to ' + risk.departureDelay().p90() + ' min).'}">departure</p>
+            <p class="muted">
+                Confidence: <strong th:text="${risk.confidence()}">low</strong>
+            </p>
+            <div class="alert alert-warn" th:if="${risk.testData()}">
+                This estimate uses mock or test data, not real train running status.
+            </div>
+        </th:block>
+
+        <p th:if="${!risk.hasEstimate()}">
+            No delay estimate is available for this connection, so no probability is shown.
+        </p>
+
+        <details th:if="${!#lists.isEmpty(risk.notes())}">
+            <summary>How this was estimated</summary>
+            <ul class="plain-list">
+                <li th:each="n : ${risk.notes()}" th:text="${n}">note</li>
+            </ul>
+        </details>
+
+        <div class="alt-block" th:if="${risk.level() == 'amber' or risk.level() == 'red'}">
+            <h3>
+                Other trains from <span th:text="${c.arriveStationName()}">Station</span>
+                to <span th:text="${journey.legs().get(c.toLeg() - 1).alightName()}">Destination</span>
+            </h3>
+
+            <p th:if="${#lists.isEmpty(alt.options())}">
+                No other direct train was found in the next 24 hours.
+            </p>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(alt.options())}">
+                <table class="table table-small">
+                    <thead>
+                    <tr>
+                        <th>Train</th>
+                        <th>Departs</th>
+                        <th>Arrives</th>
+                        <th>Chance of making it</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${alt.options()}">
+                        <td>
+                            <span th:text="${o.trainNumber()}">12497</span>
+                            <span class="muted" th:text="${o.trainName()}">Name</span>
+                        </td>
+                        <td>
+                            <span th:text="${o.boardName() + ' (' + o.boardCode() + ')'}">Station</span><br>
+                            <span th:text="${#temporals.format(o.scheduledDeparture(), 'dd MMM HH:mm')}">time</span>
+                        </td>
+                        <td>
+                            <span th:text="${#temporals.format(o.scheduledArrival(), 'dd MMM HH:mm')}">time</span>
+                            <span class="muted" th:if="${o.expectedArrival() != null}"
+                                  th:text="${'(about ' + #temporals.format(o.expectedArrival(), 'dd MMM HH:mm') + ')'}">expected</span>
+                        </td>
+                        <td>
+                            <strong th:if="${o.makeConnectionPercent() != null}"
+                                    th:text="${o.makeConnectionPercent() + '%'}">0%</strong>
+                            <span th:if="${o.makeConnectionPercent() == null}">No estimate</span>
+                            <span class="muted" th:if="${o.testData()}"><br>test data</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <ul class="plain-list muted" th:if="${!#lists.isEmpty(alt.notes())}">
+                <li th:each="n : ${alt.notes()}" th:text="${n}">note</li>
+            </ul>
+            <ul class="plain-list muted" th:each="o : ${alt.options()}" th:if="${!#lists.isEmpty(o.notes())}">
+                <li th:each="n : ${o.notes()}" th:text="${o.trainNumber() + ': ' + n}">note</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="alert alert-info" th:if="${assessment.modelVersion() != null}">
+        Method: <span th:text="${assessment.modelVersion()}">baseline</span>
+    </div>
+
+    <p><a class="btn btn-primary" th:href="@{/journeys/plan}">Plan another journey</a></p>
+</main>
+</body>
+</html>

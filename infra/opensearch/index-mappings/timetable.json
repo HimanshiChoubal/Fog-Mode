@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "trainNumber":   { "type": "keyword" },
+      "trainName":     { "type": "text", "fields": { "raw": { "type": "keyword" } } },
+      "trainType":     { "type": "keyword" },
+      "runsOn":        { "type": "keyword" },
+      "stopSequence":  { "type": "integer" },
+      "stationCode":   { "type": "keyword" },
+      "stationName":   { "type": "text", "fields": { "raw": { "type": "keyword" } } },
+      "arrival":       { "type": "keyword" },
+      "departure":     { "type": "keyword" },
+      "dayOffset":     { "type": "integer" },
+      "distanceKm":    { "type": "float" },
+      "originCode":    { "type": "keyword" },
+      "destinationCode": { "type": "keyword" }
+    }
+  }
+}

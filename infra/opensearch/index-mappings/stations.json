@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "code":                { "type": "keyword" },
+      "name":                { "type": "text", "fields": { "raw": { "type": "keyword" } } },
+      "state":               { "type": "keyword" },
+      "location":            { "type": "geo_point" },
+      "isJunction":          { "type": "boolean" },
+      "minTransferMinutes":  { "type": "integer" },
+      "nearbyStations":      { "type": "keyword" }
+    }
+  }
+}

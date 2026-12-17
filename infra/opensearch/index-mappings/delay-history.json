@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "trainNumber":      { "type": "keyword" },
+      "stationCode":      { "type": "keyword" },
+      "runDate":          { "type": "date", "format": "yyyy-MM-dd" },
+      "scheduledArrival": { "type": "date" },
+      "actualArrival":    { "type": "date" },
+      "delayMinutes":     { "type": "integer" },
+      "snapshotTime":     { "type": "date" },
+      "visibilityMeters": { "type": "float" },
+      "source":           { "type": "keyword" }
+    }
+  }
+}

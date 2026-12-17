@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Home')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container">
+    <h1>Fog Mode</h1>
+    <p class="lead">Tell us your journey. We warn you, before you leave home, which connection you are about to miss and what to take instead.</p>
+
+    <div class="card">
+        <h2>Plan a journey</h2>
+        <p class="muted">Enter your trains and check your connections.</p>
+        <a class="btn btn-primary" th:href="@{/journeys/plan}">Plan a journey</a>
+    </div>
+</main>
+</body>
+</html>
