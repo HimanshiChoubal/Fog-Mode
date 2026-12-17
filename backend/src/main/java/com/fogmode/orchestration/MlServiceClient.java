@@ -36,7 +36,7 @@ public class MlServiceClient {
 
     private final RestClient client;
 
-    public MlServiceClient(@Qualifier("mlServiceClient") RestClient client) {
+    public MlServiceClient(@Qualifier("mlHttpClient") RestClient client) {
         this.client = client;
     }
 

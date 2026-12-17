@@ -13,6 +13,19 @@
 
     <div class="alert alert-error" th:each="w : ${assessment.warnings()}" th:text="${w}">Warning</div>
 
+    <div class="card" th:if="${agent != null}">
+        <h2>Summary</h2>
+        <p><strong th:text="${agent.warning().headline()}">Headline</strong></p>
+        <p th:each="c : ${agent.warning().connections()}" th:text="${c.text()}">Connection text</p>
+        <ul class="plain-list muted" th:if="${!#lists.isEmpty(agent.warning().footer())}">
+            <li th:each="f : ${agent.warning().footer()}" th:text="${f}">note</li>
+        </ul>
+        <p class="muted" th:text="${agent.source() == 'llm'
+            ? 'Written by the language model, then checked against the numbers below.'
+            : 'Written from a fixed template, using the numbers below.'}">source</p>
+    </div>
+
+
     <div class="card">
         <h2>Your trains (scheduled times)</h2>
         <table class="table">
@@ -42,6 +55,8 @@
         </table>
     </div>
 
+
+
     <div class="card" th:each="c, st : ${journey.connections()}"
          th:with="risk=${assessment.connections().get(st.index)}, alt=${alternatives.get(st.index)}">
         <h2>
@@ -61,7 +76,7 @@
         <th:block th:if="${risk.hasEstimate()}">
             <p class="risk-line">
                 Chance of missing this connection:
-                <strong th:text="${risk.missPercent() + '%'}">0%</strong>
+                <strong th:text="${risk.missPercent() == 0 ? 'under 1%' : risk.missPercent() + '%'}">0%</strong>
             </p>
             <p th:text="${'Train ' + risk.arrivalDelay().trainNumber() + ' reaches ' + c.arriveStationCode()
                 + ' about ' + risk.arrivalDelay().p50() + ' min late (usual range '
@@ -69,6 +84,12 @@
             <p th:text="${'Train ' + risk.departureDelay().trainNumber() + ' leaves ' + c.departStationCode()
                 + ' about ' + risk.departureDelay().p50() + ' min late (usual range '
                 + risk.departureDelay().p10() + ' to ' + risk.departureDelay().p90() + ' min).'}">departure</p>
+
+            <div class="alert alert-info" th:if="${replay}">
+                <strong>Replay mode.</strong> This date is in the past. The estimate uses only delay data from before that day,
+                and then shows what actually happened.
+            </div>
+
             <p class="muted">
                 Confidence: <strong th:text="${risk.confidence()}">low</strong>
             </p>
@@ -97,6 +118,11 @@
             <p th:if="${#lists.isEmpty(alt.options())}">
                 No other direct train was found in the next 24 hours.
             </p>
+
+            <div class="alert alert-replay" th:if="${replay}" th:with="out=${outcomes.get(st.index)}">
+                <strong>What actually happened:</strong>
+                <span th:text="${out.text()}">text</span>
+            </div>
 
             <div class="table-wrap" th:if="${!#lists.isEmpty(alt.options())}">
                 <table class="table table-small">

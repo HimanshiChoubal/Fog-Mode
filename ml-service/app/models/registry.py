@@ -22,6 +22,7 @@ class LoadedModel:
     metrics: dict
     target_mode: str = "level"
     offsets: Dict[str, float] = field(default_factory=dict)
+    train_dates: List[str] = field(default_factory=list)
 
     def predict(self, row: dict) -> Optional[Tuple[int, int, int]]:
         """Returns (p10, p50, p90) in minutes, or None when the model cannot answer safely.
@@ -77,5 +78,6 @@ def load_latest(force: bool = False) -> Optional[LoadedModel]:
         metrics=meta["metrics"],
         target_mode=meta.get("targetMode", "level"),
         offsets=meta.get("calibration", {}).get("offsets", {}),
+        train_dates=meta.get("data", {}).get("trainDates", []),
     )
     return _cache

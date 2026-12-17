@@ -14,6 +14,18 @@
         </ul>
     </div>
 
+    <div class="card form">
+        <h2>Describe your trip</h2>
+        <p class="muted">Example: I take 12723 from Nagpur to New Delhi on 26 Dec 2026, then 12497 from New Delhi to Amritsar.</p>
+        <div class="alert alert-info" th:if="${agentMessage != null}" th:text="${agentMessage}">Question</div>
+        <form th:action="@{/journeys/ask}" method="post">
+            <label for="message">Your journey</label>
+            <textarea id="message" name="message" rows="3" maxlength="600" th:text="${message}"></textarea>
+            <button type="submit" class="btn btn-primary">Check my journey</button>
+        </form>
+    </div>
+    <p class="muted">Or fill in the form:</p>
+
     <form th:action="@{/journeys/plan}" th:object="${form}" method="post" class="card form" novalidate>
         <label>Travel date (the day you board your first train)
             <input type="date" th:field="*{travelDate}">

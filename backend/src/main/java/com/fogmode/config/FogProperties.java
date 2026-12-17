@@ -3,7 +3,7 @@ package com.fogmode.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "fog")
-public record FogProperties(Aws aws, Opensearch opensearch, Services services, Risk risk, Seed seed) {
+public record FogProperties(Aws aws, Opensearch opensearch, Services services, Risk risk, Seed seed, Replay replay) {
 
     public record Aws(
             String region,
@@ -29,5 +29,8 @@ public record FogProperties(Aws aws, Opensearch opensearch, Services services, R
     }
 
     public record Seed(String adminEmail, String adminPassword, String demoEmail, String demoPassword) {
+    }
+
+    public record Replay(boolean enabled) {
     }
 }

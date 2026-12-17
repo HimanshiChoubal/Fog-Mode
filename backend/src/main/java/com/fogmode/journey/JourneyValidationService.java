@@ -15,6 +15,13 @@ import com.fogmode.journey.TimetableService.Station;
 import com.fogmode.journey.TimetableService.Stop;
 import com.fogmode.journey.TimetableService.Train;
 
+
+import java.time.ZoneId;
+
+import com.fogmode.config.FogProperties;
+
+
+
 @Service
 public class JourneyValidationService {
 
@@ -30,17 +37,23 @@ public class JourneyValidationService {
     }
 
     private final TimetableService timetable;
+    private final boolean replayEnabled;
 
-    public JourneyValidationService(TimetableService timetable) {
+    public JourneyValidationService(TimetableService timetable, FogProperties props) {
         this.timetable = timetable;
+        this.replayEnabled = props.replay() != null && props.replay().enabled();
     }
-
     public ValidationResult validate(JourneyRequest request) {
         List<String> errors = new ArrayList<>();
         List<ValidatedJourney.Leg> legs = new ArrayList<>();
         List<ValidatedJourney.Connection> connections = new ArrayList<>();
 
         LocalDate travelDate = request.getTravelDate();
+        if (travelDate.isBefore(LocalDate.now(ZoneId.of("Asia/Kolkata"))) && !replayEnabled) {
+            errors.add("Travel date cannot be in the past.");
+            return new ValidationResult(null, errors);
+        }
+
         if (travelDate == null) {
             errors.add("Travel date is required.");
             return new ValidationResult(null, errors);

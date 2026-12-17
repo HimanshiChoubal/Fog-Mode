@@ -46,3 +46,5 @@ fog:
     admin-password: ${SEED_ADMIN_PASSWORD:ChangeMe123!}
     demo-email: ${SEED_DEMO_EMAIL:demo@fogmode.local}
     demo-password: ${SEED_DEMO_PASSWORD:Demo12345!}
+  replay:
+    enabled: ${REPLAY_MODE:true}  

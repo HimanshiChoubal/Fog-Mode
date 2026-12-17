@@ -109,3 +109,16 @@ details summary { cursor: pointer; color: var(--muted); }
 .alt-block h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
 .table-small th, .table-small td { font-size: 0.9rem; vertical-align: top; }
 .table-wrap { overflow-x: auto; }
+
+.alert-replay { background: #eef7ee; color: #1e4d2b; margin-top: 0.75rem; }
+
+.form textarea {
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+}
+.form textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+

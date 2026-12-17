@@ -7,14 +7,14 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.FutureOrPresent;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class JourneyRequest {
 
     @NotNull(message = "Travel date is required")
-    @FutureOrPresent(message = "Travel date cannot be in the past")
+
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate travelDate;
 

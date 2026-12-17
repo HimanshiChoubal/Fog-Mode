@@ -1,5 +1,7 @@
 package com.fogmode.web;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
 
 import com.fogmode.alternatives.AlternativesService;
@@ -21,7 +24,9 @@ import com.fogmode.journey.JourneyRequest;
 import com.fogmode.journey.JourneyValidationService;
 import com.fogmode.journey.JourneyValidationService.ValidationResult;
 import com.fogmode.journey.TimetableService;
+import com.fogmode.orchestration.AgentClient;
 import com.fogmode.orchestration.JourneyAssessmentService;
+import com.fogmode.replay.ReplayService;
 import com.fogmode.risk.JourneyAssessment;
 
 import jakarta.validation.ConstraintViolation;
@@ -37,17 +42,23 @@ public class JourneyController {
     private final JourneyValidationService validation;
     private final JourneyAssessmentService assessments;
     private final AlternativesService alternativesService;
+    private final ReplayService replays;
+    private final AgentClient agent;
     private final Validator validator;
 
     public JourneyController(TimetableService timetable,
                              JourneyValidationService validation,
                              JourneyAssessmentService assessments,
                              AlternativesService alternativesService,
+                             ReplayService replays,
+                             AgentClient agent,
                              Validator validator) {
         this.timetable = timetable;
         this.validation = validation;
         this.assessments = assessments;
         this.alternativesService = alternativesService;
+        this.replays = replays;
+        this.agent = agent;
         this.validator = validator;
     }
 
@@ -71,34 +82,92 @@ public class JourneyController {
         form.getLegs().removeIf(JourneyController::isBlank);
         form.getLegs().forEach(JourneyController::clean);
 
-        if (errors.isEmpty()) {
-            List<String> violations = validator.validate(form).stream()
-                    .map(ConstraintViolation::getMessage)
-                    .distinct()
-                    .sorted()
-                    .collect(Collectors.toList());
-            errors.addAll(violations);
-        }
-
-        if (errors.isEmpty()) {
-            try {
-                ValidationResult result = validation.validate(form);
-                if (result.ok()) {
-                    JourneyAssessment assessment = assessments.assess(result.journey());
-                    List<ConnectionAlternatives> alternatives = alternativesService.forAssessment(assessment);
-                    model.addAttribute("journey", result.journey());
-                    model.addAttribute("assessment", assessment);
-                    model.addAttribute("alternatives", alternatives);
-                    return "journey/validated";
-                }
-                errors.addAll(result.errors());
-            } catch (RestClientException e) {
-                errors.add("The timetable service is not reachable. Check that OpenSearch is running.");
-            }
+        if (errors.isEmpty() && runFlow(form, model, errors)) {
+            return "journey/validated";
         }
 
         pad(form);
         return render(model, form, errors);
+    }
+
+    @PostMapping("/ask")
+    public String ask(@RequestParam("message") String message, Model model) {
+        String text = message == null ? "" : message.trim();
+        JourneyRequest blank = new JourneyRequest();
+        pad(blank);
+        model.addAttribute("message", text);
+
+        if (text.isEmpty()) {
+            return render(model, blank, List.of("Type your journey first."));
+        }
+
+        AgentClient.Chat chat;
+        try {
+            chat = agent.chat(text);
+        } catch (RestClientException e) {
+            return render(model, blank,
+                    List.of("The assistant is not reachable right now. Please use the form below."));
+        }
+
+        if (chat == null || !"ok".equals(chat.status()) || chat.journey() == null) {
+            if (chat != null) {
+                model.addAttribute("agentMessage", chat.question());
+            }
+            List<String> problems = chat == null || chat.problems() == null ? List.of() : chat.problems();
+            return render(model, blank, problems);
+        }
+
+        JourneyRequest request = new JourneyRequest();
+        try {
+            request.setTravelDate(LocalDate.parse(chat.journey().travelDate()));
+        } catch (DateTimeParseException e) {
+            return render(model, blank, List.of("The assistant returned an invalid date. Please use the form below."));
+        }
+        List<JourneyLeg> legs = new ArrayList<>();
+        for (AgentClient.Leg leg : chat.journey().legs()) {
+            legs.add(new JourneyLeg(leg.trainNumber(), leg.boardStation(), leg.alightStation()));
+        }
+        request.setLegs(legs);
+
+        List<String> errors = new ArrayList<>();
+        if (runFlow(request, model, errors)) {
+            model.addAttribute("agent", chat);
+            return "journey/validated";
+        }
+        pad(request);
+        return render(model, request, errors);
+    }
+
+    /** Validates the journey and, when it is fine, fills the model for the result page. */
+    private boolean runFlow(JourneyRequest form, Model model, List<String> errors) {
+        List<String> violations = validator.validate(form).stream()
+                .map(ConstraintViolation::getMessage)
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+        errors.addAll(violations);
+        if (!errors.isEmpty()) {
+            return false;
+        }
+
+        try {
+            ValidationResult result = validation.validate(form);
+            if (result.ok()) {
+                JourneyAssessment assessment = assessments.assess(result.journey());
+                List<ConnectionAlternatives> alternatives = alternativesService.forAssessment(assessment);
+                boolean replay = replays.isReplay(result.journey());
+                model.addAttribute("journey", result.journey());
+                model.addAttribute("assessment", assessment);
+                model.addAttribute("alternatives", alternatives);
+                model.addAttribute("replay", replay);
+                model.addAttribute("outcomes", replay ? replays.outcomes(result.journey()) : List.of());
+                return true;
+            }
+            errors.addAll(result.errors());
+        } catch (RestClientException e) {
+            errors.add("The timetable service is not reachable. Check that OpenSearch is running.");
+        }
+        return false;
     }
 
     private String render(Model model, JourneyRequest form, List<String> errors) {

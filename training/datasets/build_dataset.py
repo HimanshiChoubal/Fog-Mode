@@ -25,9 +25,11 @@ HISTORY_INDEX = os.getenv("OPENSEARCH_INDEX_HISTORY", "fog-delay-history")
 AWS_ENDPOINT = os.getenv("AWS_ENDPOINT_URL", "http://localhost:4566")
 RAW_BUCKET = os.getenv("S3_BUCKET_RAW", "fog-raw-snapshots")
 TIMETABLE_FILE = ROOT / "data" / "timetable" / "sample_timetable.json"
+WEATHER_DIR = ROOT / "data" / "external" / "weather"
 OUT_DIR = ROOT / "training" / "datasets" / "out"
 
 MIN_DISTINCT_DATES = 8
+WEATHER_COLUMNS = ["spread_forecast_min_c", "spread_prev_min_c", "vis_prev_min_m"]
 
 
 def load_history(client, include_mock):
@@ -58,24 +60,42 @@ def load_timetable():
 
 
 def load_weather():
-    s3 = boto3.client(
-        "s3",
-        endpoint_url=AWS_ENDPOINT,
-        region_name=os.getenv("AWS_DEFAULT_REGION", "ap-south-1"),
-        aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID", "test"),
-        aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY", "test"),
-    )
+    """Local backfill files first (the permanent copy), then live files from S3."""
     out = defaultdict(list)
-    paginator = s3.get_paginator("list_objects_v2")
-    for page in paginator.paginate(Bucket=RAW_BUCKET, Prefix="weather/"):
-        for obj in page.get("Contents", []):
-            body = json.loads(s3.get_object(Bucket=RAW_BUCKET, Key=obj["Key"])["Body"].read())
-            station = body["stationCode"]
-            for b in body.get("batches", [body]):
-                fetched = datetime.fromisoformat(b["fetchedAt"])
-                out[station].append((fetched, summarize_days(b.get("rows", []))))
+    sources = {"local": 0, "s3": 0}
+
+    def add(body, origin):
+        station = body["stationCode"]
+        for b in body.get("batches", [body]):
+            fetched = datetime.fromisoformat(b["fetchedAt"])
+            out[station].append((fetched, summarize_days(b.get("rows", []))))
+            sources[origin] += 1
+
+    if WEATHER_DIR.exists():
+        for path in sorted(WEATHER_DIR.glob("*.json")):
+            add(json.loads(path.read_text(encoding="utf-8")), "local")
+
+    try:
+        s3 = boto3.client(
+            "s3",
+            endpoint_url=AWS_ENDPOINT,
+            region_name=os.getenv("AWS_DEFAULT_REGION", "ap-south-1"),
+            aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID", "test"),
+            aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY", "test"),
+        )
+        paginator = s3.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=RAW_BUCKET, Prefix="weather/"):
+            for obj in page.get("Contents", []):
+                if obj["Key"].startswith("weather/backfill/"):
+                    continue
+                add(json.loads(s3.get_object(Bucket=RAW_BUCKET, Key=obj["Key"])["Body"].read()), "s3")
+    except Exception as exc:
+        print(f"[fog-mode] Could not read live weather from S3 ({str(exc)[:80]}). Using local files only.")
+
     for station in out:
         out[station].sort(key=lambda x: x[0])
+    print(f"[fog-mode] weather loaded: {sources['local']} local batches, {sources['s3']} S3 batches, "
+          f"{len(out)} stations")
     return out
 
 
@@ -113,12 +133,19 @@ def main():
     ap.add_argument("--test-fraction", type=float, default=0.2)
     ap.add_argument("--gap-days", type=int, default=1)
     ap.add_argument("--min-date", default=None, help="drop rows before this date (YYYY-MM-DD)")
+    ap.add_argument("--allow-no-weather", action="store_true")
     args = ap.parse_args()
 
     client = OpenSearch(hosts=[OPENSEARCH_URL])
     series = load_history(client, args.include_mock)
     timetable = load_timetable()
     weather = load_weather()
+
+    if not weather and not args.allow_no_weather:
+        print("[fog-mode] No weather was loaded. Refusing to write a dataset without it.")
+        print("Check that D:\\fog-mode\\data\\external\\weather has one .json file per station,")
+        print("or run: python training\\features\\backfill_weather.py")
+        sys.exit(1)
 
     rows = []
     for (train, station), own in series.items():
@@ -150,12 +177,20 @@ def main():
             row["target_date"] = day_str
             row["train_number"] = train
             rows.append(row)
+
     if args.min_date:
         rows = [r for r in rows if r["target_date"] >= args.min_date]
+
     dates = sorted({r["target_date"] for r in rows})
     if len(dates) < MIN_DISTINCT_DATES:
         print(f"[fog-mode] Only {len(dates)} usable day(s) of data; need at least {MIN_DISTINCT_DATES}.")
-        print("Let the collector run on live data for more days, then run this again.")
+        sys.exit(1)
+
+    fill = {c: round(sum(1 for r in rows if r.get(c) is not None) / len(rows), 2) for c in WEATHER_COLUMNS}
+    print(f"[fog-mode] weather fill across all {len(rows)} rows: {fill}")
+    if fill["spread_forecast_min_c"] == 0 and not args.allow_no_weather:
+        print("[fog-mode] Weather was loaded but none of it matched a dataset row. Refusing to continue.")
+        print("Send me this output together with the result of: python training\\diagnostics\\check_pipeline.py")
         sys.exit(1)
 
     n_test = max(1, int(len(dates) * args.test_fraction))
@@ -180,6 +215,7 @@ def main():
         "includesMockData": args.include_mock,
         "features": FEATURE_COLUMNS,
         "target": TARGET,
+        "weatherFill": fill,
         "split": "by date (time-ordered), never random",
     }
     (OUT_DIR / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

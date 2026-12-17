@@ -67,7 +67,7 @@ def _from_baseline(item: PredictItem, base: BaselinePrediction, extra_note: Opti
     )
 
 
-def _from_model(item: PredictItem, row: dict, result: Tuple[int, int, int], base: BaselinePrediction) -> DelayPrediction:
+def _from_model(item: PredictItem, row: dict, result: Tuple[int, int, int], base: BaselinePrediction, model: LoadedModel) -> DelayPrediction:
     p10, p50, p90 = result
     stale = row["days_since_last_obs"]
     notes: List[str] = []
@@ -75,6 +75,11 @@ def _from_model(item: PredictItem, row: dict, result: Tuple[int, int, int], base
         notes.append("Includes mock/test data. Do not treat this as a real prediction.")
     if stale > 2:
         notes.append(f"The latest observation is {stale} days before the target date.")
+    if len(model.train_dates) == 2 and model.train_dates[0] <= item.targetDate.isoformat() <= model.train_dates[1]:
+        notes.append(
+            "This date is inside the period the model was trained on, so a replay flatters the model. "
+            "Use dates after the training period for a fair test."
+        )
     real = base.data_source in ("live", "historical")
     return DelayPrediction(
         trainNumber=item.trainNumber,
@@ -115,7 +120,7 @@ def _predict_item(
             if result is None:
                 reason = "This train or station was not seen in training, so the baseline was used."
             else:
-                return _from_model(item, row, result, base), True
+                return _from_model(item, row, result, base, model), True
     except Exception:
         log.exception("Model path failed for %s at %s", item.trainNumber, item.stationCode)
         reason = "The model could not run, so the baseline was used."
