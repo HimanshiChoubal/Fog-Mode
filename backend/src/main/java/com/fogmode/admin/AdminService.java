@@ -11,12 +11,20 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+
+import com.fogmode.journey.FeedbackService;
+
+
 import com.fogmode.config.FogProperties;
 import com.fogmode.journey.HistoryService;
 import com.fogmode.security.PolicyClient;
-
 @Service
+
 public class AdminService {
+    private final FeedbackService feedback;
+
+
+
 
     public record ServiceStatus(String name, boolean up, String detail) {
     }
@@ -33,11 +41,14 @@ public class AdminService {
     private final HistoryService history;
     private final PolicyClient policy;
 
-    public AdminService(FogProperties props, HistoryService history, PolicyClient policy) {
+
+    public AdminService(FogProperties props, HistoryService history, PolicyClient policy, FeedbackService feedback) {
         this.props = props;
         this.history = history;
         this.policy = policy;
+        this.feedback = feedback;
     }
+
 
     public Overview collect() {
         List<ServiceStatus> services = new ArrayList<>();
@@ -94,6 +105,17 @@ public class AdminService {
             services.add(new ServiceStatus("OpenSearch", false, "not reachable"));
             dataRows.add(List.of("Delay history", "not available while OpenSearch is down"));
         }
+
+
+        try {
+            FeedbackService.Summary f = feedback.summary();
+            dataRows.add(List.of("Feedback received", String.valueOf(f.total())));
+            dataRows.add(List.of("Marked useful", String.valueOf(f.helpful())));
+            dataRows.add(List.of("Marked not useful", String.valueOf(f.notHelpful())));
+        } catch (RuntimeException e) {
+            dataRows.add(List.of("Feedback", "not available while the database is down"));
+        }
+
 
         String mode = policy.isEnabled()
                 ? "Cedar checks are on. If the policy service cannot be reached, access is denied."

@@ -80,34 +80,79 @@ public class TrainFinder {
                 if (board == null || board.departure() == null || board.sequence() >= alight.sequence()) {
                     continue;
                 }
-                for (int k = 0; k <= MAX_DAYS_SEARCH; k++) {
-                    LocalDate depDate = base.plusDays(k);
-                    LocalDate originDate = depDate.minusDays(board.dayOffset());
-                    if (!train.runsOn().contains(dow(originDate))) {
-                        continue;
-                    }
-                    LocalDateTime dep = depDate.atTime(board.departure());
-                    if (dep.isBefore(earliest) || dep.isAfter(latest)) {
-                        continue;
-                    }
-                    LocalDateTime arr = originDate.plusDays(alight.dayOffset()).atTime(alight.arrival());
-                    if (!arr.isAfter(dep)) {
-                        continue;
-                    }
-                    Trip trip = new Trip(
-                            train.trainNumber(), train.trainName(), train.trainType(),
-                            board.stationCode(), board.stationName(),
-                            alight.stationCode(), alight.stationName(),
-                            dep, arr, originDate);
-                    if (!exclude.test(trip)) {
-                        trips.add(trip);
-                    }
-                }
+                collect(train, board, alight, base, earliest, latest, exclude, trips);
             }
         }
 
-        trips.sort(Comparator.comparing(Trip::departure).thenComparing(Trip::trainNumber));
+        sort(trips);
         return trips.size() > limit ? new ArrayList<>(trips.subList(0, limit)) : trips;
+    }
+
+    /** Every trip from the origin to any later stop of the same train, departing in the window. */
+    public List<Trip> tripsFrom(String originCode, LocalDateTime earliest, int windowHours, int maxTrains) {
+        LocalDateTime latest = earliest.plusHours(windowHours);
+        LocalDate base = earliest.toLocalDate();
+        List<Trip> trips = new ArrayList<>();
+        int checked = 0;
+
+        for (String trainNo : new TreeSet<>(timetable.trainNumbersAt(originCode))) {
+            if (checked++ >= maxTrains) {
+                break;
+            }
+            Optional<Train> opt = timetable.findTrain(trainNo);
+            if (opt.isEmpty()) {
+                continue;
+            }
+            Train train = opt.get();
+            Stop board = stop(train, originCode);
+            if (board == null || board.departure() == null) {
+                continue;
+            }
+            for (Stop alight : train.stops()) {
+                if (alight.sequence() <= board.sequence() || alight.arrival() == null) {
+                    continue;
+                }
+                collect(train, board, alight, base, earliest, latest, t -> false, trips);
+            }
+        }
+
+        sort(trips);
+        return trips;
+    }
+
+    private void collect(Train train, Stop board, Stop alight, LocalDate base, LocalDateTime earliest,
+                         LocalDateTime latest, Predicate<Trip> exclude, List<Trip> sink) {
+        for (int k = 0; k <= MAX_DAYS_SEARCH; k++) {
+            Optional<Trip> trip = tripOn(train, board, alight, base.plusDays(k), earliest, latest);
+            if (trip.isPresent() && !exclude.test(trip.get())) {
+                sink.add(trip.get());
+            }
+        }
+    }
+
+    private static Optional<Trip> tripOn(Train train, Stop board, Stop alight, LocalDate depDate,
+                                         LocalDateTime earliest, LocalDateTime latest) {
+        LocalDate originDate = depDate.minusDays(board.dayOffset());
+        if (!train.runsOn().contains(dow(originDate))) {
+            return Optional.empty();
+        }
+        LocalDateTime dep = depDate.atTime(board.departure());
+        if (dep.isBefore(earliest) || dep.isAfter(latest)) {
+            return Optional.empty();
+        }
+        LocalDateTime arr = originDate.plusDays(alight.dayOffset()).atTime(alight.arrival());
+        if (!arr.isAfter(dep)) {
+            return Optional.empty();
+        }
+        return Optional.of(new Trip(
+                train.trainNumber(), train.trainName(), train.trainType(),
+                board.stationCode(), board.stationName(),
+                alight.stationCode(), alight.stationName(),
+                dep, arr, originDate));
+    }
+
+    private static void sort(List<Trip> trips) {
+        trips.sort(Comparator.comparing(Trip::departure).thenComparing(Trip::trainNumber));
     }
 
     private static Stop stop(Train train, String code) {

@@ -16,6 +16,20 @@ SAFE_WORDS = [
 ALARM_WORDS = [r"\blikely to miss\b", r"\bhigh risk\b", r"\bdanger", r"\bprobably miss\b"]
 UNSUPPORTED_ON_TIME = [r"\bon time\b", r"\bon schedule\b", r"\bno delays?\b", r"\bpunctual", r"\bwithout delay"]
 
+
+
+
+LEVEL_CONTRADICTIONS = {
+    "green": [r"(?<!not )\bat risk\b", r"\blikely to (?:be )?missed?\b", r"\bunlikely to make\b"],
+    "amber": [r"\blikely ok\b", r"\blooks? (?:ok|fine)\b", r"\blikely to (?:be )?missed?\b"],
+    "red": [r"\blikely ok\b", r"\blooks? (?:ok|fine)\b", r"\bnot at risk\b"],
+    "unknown": [r"\blikely ok\b", r"\blooks? (?:ok|fine)\b", r"\bat risk\b", r"\blikely to (?:be )?missed?\b"],
+}
+
+levels = {c["level"] for c in conns}
+    if len(levels) == 1 and _any(LEVEL_CONTRADICTIONS.get(next(iter(levels)), []), headline):
+        problems.append("headline: wording contradicts the connection level")
+
 def _any(patterns: List[str], text: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
 
@@ -84,6 +98,9 @@ def _check_connection(text: str, conn: dict, label: str) -> List[str]:
 
     if _any(OVERCONFIDENT, text):
         problems.append(f"{label}: overconfident wording")
+    
+    if _any(LEVEL_CONTRADICTIONS.get(conn["level"], []), text):
+        problems.append(f"{label}: wording contradicts the connection's level ({conn['level']})")
     if conn["level"] in ("red", "amber") and _any(SAFE_WORDS, text):
         problems.append(f"{label}: reassuring wording on a risky connection")
     if conn["level"] == "green" and _any(ALARM_WORDS, text):

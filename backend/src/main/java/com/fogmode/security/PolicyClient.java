@@ -66,7 +66,11 @@ public class PolicyClient {
                     .body(new Request(principal, action, resource))
                     .retrieve()
                     .body(Reply.class);
-            return reply != null && "allow".equals(reply.decision());
+            boolean ok = reply != null && "allow".equals(reply.decision());
+            if (!ok) {
+                log.info("AUDIT policy denied: principal={} action={} resource={}", principal.id(), action, resource.id());
+            }
+            return ok;
         } catch (RuntimeException e) {
             log.warn("Policy check could not be completed, so access is denied: {}", e.getMessage());
             return false;

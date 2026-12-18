@@ -130,3 +130,23 @@ details summary { cursor: pointer; color: var(--muted); }
 .badge-none { background: #6b7785; }
 .row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .row-actions form { margin: 0; }
+
+
+.feedback-form textarea {
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+}
+
+.card { overflow-x: auto; }
+
+@media (max-width: 640px) {
+    .navbar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .nav-links { flex-wrap: wrap; gap: 0.6rem; }
+    .container { margin: 1rem auto; }
+    .card { padding: 1rem; }
+    .table th, .table td { padding: 0.35rem; }
+}

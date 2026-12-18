@@ -12,9 +12,11 @@ import com.fogmode.user.UserRepository;
 public class DynamoUserDetailsService implements UserDetailsService {
 
     private final UserRepository users;
+    private final LoginAttemptService attempts;
 
-    public DynamoUserDetailsService(UserRepository users) {
+    public DynamoUserDetailsService(UserRepository users, LoginAttemptService attempts) {
         this.users = users;
+        this.attempts = attempts;
     }
 
     @Override
@@ -26,6 +28,7 @@ public class DynamoUserDetailsService implements UserDetailsService {
                 .withUsername(user.getEmail())
                 .password(user.getPasswordHash())
                 .roles(user.getRole())
+                .accountLocked(attempts.isLocked(user.getEmail()))
                 .build();
     }
 }

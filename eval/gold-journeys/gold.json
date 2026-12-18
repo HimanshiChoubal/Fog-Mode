@@ -1,0 +1,60 @@
+[
+  {
+    "name": "comfortable change",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "12723", "boardStation": "NGP", "alightStation": "NDLS"},
+      {"trainNumber": "12497", "boardStation": "NDLS", "alightStation": "ASR"}]},
+    "expect": {"http": 200, "status": "ok", "connections": 1, "scheduledGapMinutes": 345, "minTransferMinutes": 40}
+  },
+  {
+    "name": "tight change on paper",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "12615", "boardStation": "NGP", "alightStation": "NDLS"},
+      {"trainNumber": "12013", "boardStation": "NDLS", "alightStation": "ASR"}]},
+    "expect": {"http": 200, "status": "ok", "connections": 1, "scheduledGapMinutes": 30, "minTransferMinutes": 40}
+  },
+  {
+    "name": "single train has no connection",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "12723", "boardStation": "NGP", "alightStation": "NDLS"}]},
+    "expect": {"http": 200, "status": "ok", "connections": 0}
+  },
+  {
+    "name": "second train a day later is a separate journey",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "12723", "boardStation": "NGP", "alightStation": "NDLS"},
+      {"trainNumber": "12013", "boardStation": "NDLS", "alightStation": "ASR"}]},
+    "expect": {"http": 422, "status": "invalid", "errorContains": "separate journey"}
+  },
+  {
+    "name": "unknown train",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "99999", "boardStation": "NGP", "alightStation": "NDLS"}]},
+    "expect": {"http": 422, "status": "invalid", "errorContains": "not in the timetable"}
+  },
+  {
+    "name": "wrong direction",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "12723", "boardStation": "NDLS", "alightStation": "NGP"}]},
+    "expect": {"http": 422, "status": "invalid", "errorContains": "does not run from"}
+  },
+  {
+    "name": "station the train does not call at",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "12723", "boardStation": "NGP", "alightStation": "ASR"}]},
+    "expect": {"http": 422, "status": "invalid", "errorContains": "does not stop at"}
+  },
+  {
+    "name": "train number with the wrong format",
+    "request": {"travelDate": "2026-12-26", "legs": [
+      {"trainNumber": "1234", "boardStation": "NGP", "alightStation": "NDLS"}]},
+    "expect": {"http": 400, "status": "invalid", "errorContains": "5 digits"}
+  },
+  {
+    "name": "replay of a past day",
+    "request": {"travelDate": "2026-12-10", "legs": [
+      {"trainNumber": "12723", "boardStation": "NGP", "alightStation": "NDLS"},
+      {"trainNumber": "12497", "boardStation": "NDLS", "alightStation": "ASR"}]},
+    "expect": {"http": 200, "status": "ok", "connections": 1, "scheduledGapMinutes": 345}
+  }
+]

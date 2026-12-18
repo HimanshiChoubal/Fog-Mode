@@ -56,4 +56,13 @@ class ConnectionRiskEngineTest {
         ConnectionRisk r2 = engine.assess(conn(120, 40), a, b);
         assertEquals(r1.missPercent(), r2.missPercent());
     }
+
+    @Test
+    void delaysThatMoveTogetherLowerTheMissChanceWhenThereIsSpareTime() {
+        ConnectionRiskEngine independent = new ConnectionRiskEngine(5000, 0.40, 0.0);
+        ConnectionRiskEngine together = new ConnectionRiskEngine(5000, 0.40, 0.95);
+        ConnectionRisk a = independent.assess(conn(70, 40), est("12723", 20, 60, 100), est("12497", 20, 60, 100));
+        ConnectionRisk b = together.assess(conn(70, 40), est("12723", 20, 60, 100), est("12497", 20, 60, 100));
+        assertTrue(b.missPercent() < a.missPercent());
+    }
 }

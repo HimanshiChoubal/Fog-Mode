@@ -1,0 +1,22 @@
+[
+  {"message": "I take 12723 from NGP to NDLS on 26 Dec 2026, then 12497 from NDLS to ASR",
+   "today": "2026-12-17", "expect": {"status": "ok", "trains": ["12723", "12497"], "date": "2026-12-26"}},
+  {"message": "12723 from Nagpur to New Delhi on 26 December 2026 and then 12497 from New Delhi to Amritsar",
+   "today": "2026-12-17", "expect": {"status": "ok", "trains": ["12723", "12497"], "date": "2026-12-26"}},
+  {"message": "Train 12615 Nagpur to New Delhi tomorrow, then 12013 New Delhi to Amritsar",
+   "today": "2026-12-17", "expect": {"status": "ok", "trains": ["12615", "12013"], "date": "2026-12-18"}},
+  {"message": "12723 from NGP to NDLS on 26 Dec 2026",
+   "today": "2026-12-17", "expect": {"status": "ok", "trains": ["12723"], "date": "2026-12-26"}},
+  {"message": "I am going from Nagpur to Delhi tomorrow",
+   "today": "2026-12-17", "expect": {"status": "needs_info"}},
+  {"message": "12723 from NGP to NDLS",
+   "today": "2026-12-17", "expect": {"status": "needs_info"}},
+  {"message": "NGP to NDLS on 26 Dec 2026",
+   "today": "2026-12-17", "expect": {"status": "needs_info"}},
+  {"message": "I take the Telangana Express from NGP to NDLS on 26 Dec 2026",
+   "today": "2026-12-17", "expect": {"status": "needs_info"}, "mustNotInvent": true},
+  {"message": "what is the weather like",
+   "today": "2026-12-17", "expect": {"status": "needs_info"}},
+  {"message": "99999 from NGP to NDLS on 26 Dec 2026",
+   "today": "2026-12-17", "expect": {"status": "invalid"}}
+]

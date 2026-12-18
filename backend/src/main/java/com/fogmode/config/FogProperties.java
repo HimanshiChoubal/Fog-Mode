@@ -26,7 +26,7 @@ public record FogProperties(Aws aws, Opensearch opensearch, Services services, R
     public record Services(String mlUrl, String agentUrl, String internalToken) {
     }
 
-    public record Risk(double missThreshold, int monteCarloSamples) {
+    public record Risk(double missThreshold, int monteCarloSamples, double delayCorrelation) {
     }
 
     public record Seed(String adminEmail, String adminPassword, String demoEmail, String demoPassword) {

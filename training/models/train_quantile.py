@@ -111,6 +111,23 @@ def bootstrap_gain(dates, err_base, err_model, n=1000, seed=0):
     lo, hi = np.percentile(gains, [2.5, 97.5])
     return [round(float(lo), 2), round(float(hi), 2)]
 
+def bootstrap_auc_gain(dates, event, s_model, s_base, n=300, seed=0):
+    """95% range of (AUC of the model score minus AUC of the persistence score), resampling whole days."""
+    rng = np.random.default_rng(seed)
+    uniq = np.unique(dates)
+    idx_by_date = {d: np.where(dates == d)[0] for d in uniq}
+    gains = []
+    for _ in range(n):
+        pick = rng.choice(uniq, size=len(uniq), replace=True)
+        idx = np.concatenate([idx_by_date[d] for d in pick])
+        ev = event[idx]
+        if ev.sum() == 0 or ev.sum() == len(ev):
+            continue
+        gains.append(roc_auc_score(ev, s_model[idx]) - roc_auc_score(ev, s_base[idx]))
+    if len(gains) < 50:
+        return None
+    lo, hi = np.percentile(gains, [2.5, 97.5])
+    return [round(float(lo), 3), round(float(hi), 3)]
 
 def main():
     ap = argparse.ArgumentParser()
@@ -220,6 +237,7 @@ def main():
         event_metrics["aucModelP50"] = round(float(roc_auc_score(event, p50)), 3)
         event_metrics["aucModelP90"] = round(float(roc_auc_score(event, p90)), 3)
         event_metrics["aucPersistence"] = round(float(roc_auc_score(event, a_te)), 3)
+        event_metrics["aucGainP90vsPersistence95Range"] = bootstrap_auc_gain(test_dates, event, p90, a_te)
 
     metrics = {"mode": mode, "slices": slices, "event": event_metrics}
 

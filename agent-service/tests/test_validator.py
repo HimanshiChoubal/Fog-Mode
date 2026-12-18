@@ -82,3 +82,22 @@ def test_on_time_claim_is_rejected_when_a_delay_is_expected():
         allowed,
     )
     assert any("on time" in p for p in problems)    
+
+def test_wording_that_contradicts_the_level_is_rejected():
+    facts, allowed = build_facts(make_response("green", 0, False))
+    problems = validate(
+        draft_from("Under 1% chance of missing it, but the connection is at risk.", headline="Your connections look OK."),
+        facts,
+        allowed,
+    )
+    assert any("contradicts" in p for p in problems)
+
+
+def test_not_at_risk_is_fine_for_a_green_connection():
+    facts, allowed = build_facts(make_response("green", 0, False))
+    problems = validate(
+        draft_from("Under 1% chance of missing it, so you are not at risk.", headline="Your connections look OK."),
+        facts,
+        allowed,
+    )
+    assert problems == []    

@@ -41,6 +41,7 @@ fog:
   risk:
     miss-threshold: ${MISS_PROBABILITY_THRESHOLD:0.40}
     monte-carlo-samples: ${MONTE_CARLO_SAMPLES:5000}
+    delay-correlation: ${DELAY_CORRELATION:0.0}
   seed:
     admin-email: ${SEED_ADMIN_EMAIL:admin@fogmode.local}
     admin-password: ${SEED_ADMIN_PASSWORD:ChangeMe123!}

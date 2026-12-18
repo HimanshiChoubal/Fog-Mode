@@ -1,0 +1,9 @@
+venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+.git/
+backend/
+data/external/
+training/datasets/out/
+ml-service/model_store/

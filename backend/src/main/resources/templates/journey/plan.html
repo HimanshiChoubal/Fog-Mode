@@ -6,6 +6,7 @@
 
 <main class="container">
     <h1>Plan a journey</h1>
+    <p class="muted">Don't know the trains? <a th:href="@{/journeys/route}">Find routes between two stations</a>.</p>
     <p class="muted">Enter your trains. Add a second leg to check a connection.</p>
 
     <div class="alert alert-error" th:if="${!#lists.isEmpty(errors)}">
