@@ -173,7 +173,18 @@
         Method: <span th:text="${assessment.modelVersion()}">baseline</span>
     </div>
 
-    <p><a class="btn btn-primary" th:href="@{/journeys/plan}">Plan another journey</a></p>
+    <div class="actions">
+        <a class="btn btn-primary" th:href="@{/journeys/plan}">Plan another journey</a>
+        <form th:action="@{/history/save}" method="post">
+            <input type="hidden" name="travelDate" th:value="${journey.travelDate()}">
+            <th:block th:each="leg, st : ${journey.legs()}">
+                <input type="hidden" th:name="${'legs[' + st.index + '].trainNumber'}" th:value="${leg.trainNumber()}">
+                <input type="hidden" th:name="${'legs[' + st.index + '].boardStation'}" th:value="${leg.boardCode()}">
+                <input type="hidden" th:name="${'legs[' + st.index + '].alightStation'}" th:value="${leg.alightCode()}">
+            </th:block>
+            <button type="submit" class="btn btn-secondary">Save this journey</button>
+        </form>
+    </div>
 </main>
 </body>
 </html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Admin')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container">
+    <h1>Admin</h1>
+    <p class="muted" th:text="${overview.policyMode()}">Policy mode</p>
+
+    <div class="card">
+        <h2>Services</h2>
+        <table class="table table-small">
+            <tbody>
+            <tr th:each="s : ${overview.services()}">
+                <td th:text="${s.name()}">Service</td>
+                <td>
+                    <span class="badge" th:classappend="${s.up()} ? 'badge-green' : 'badge-red'"
+                          th:text="${s.up()} ? 'Up' : 'Down'">Up</span>
+                </td>
+                <td class="muted" th:text="${s.detail()}">detail</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Active delay model</h2>
+        <table class="table table-small">
+            <tbody>
+            <tr th:each="r : ${overview.model()}">
+                <td th:text="${r[0]}">Label</td>
+                <td th:text="${r[1]}">Value</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Delay history</h2>
+        <table class="table table-small">
+            <tbody>
+            <tr th:each="r : ${overview.data()}">
+                <td th:text="${r[0]}">Label</td>
+                <td th:text="${r[1]}">Value</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

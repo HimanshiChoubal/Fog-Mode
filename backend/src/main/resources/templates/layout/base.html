@@ -14,6 +14,7 @@
     <div class="nav-links">
         <th:block th:if="${currentUserEmail != null}">
             <a th:href="@{/}">Home</a>
+            <a th:href="@{/history}">History</a>
             <a th:if="${isAdmin}" th:href="@{/admin}">Admin</a>
             <span class="nav-user" th:text="${currentUserEmail}">user@example.com</span>
             <form th:action="@{/logout}" method="post" class="inline-form">

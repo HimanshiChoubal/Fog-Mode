@@ -122,3 +122,11 @@ details summary { cursor: pointer; color: var(--muted); }
 }
 .form textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
 
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+.actions form { margin: 0; }
+.btn-secondary { background: #e4e9ef; color: var(--text); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-small { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+.badge-none { background: #6b7785; }
+.row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.row-actions form { margin: 0; }

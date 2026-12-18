@@ -32,6 +32,7 @@ WARN_SYSTEM = (
     "Do not use any digit that is not in the facts. Do not promise outcomes. "
     "Write one or two plain sentences per connection and one short headline. "
     "Return one entry in connections for every connection, using its fromLeg."
+    "Never say a train is on time or has no delay unless its typical delay is 0. "
 )
 
 

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('My journeys')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container">
+    <h1>My journeys</h1>
+    <p class="muted">
+        Saved journeys, up to <span th:text="${max}">50</span>. "Check again" runs the journey with the latest data.
+    </p>
+
+    <div class="alert alert-success" th:if="${notice != null}" th:text="${notice}">Saved</div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Error</div>
+
+    <div class="card" th:if="${#lists.isEmpty(entries)}">
+        <p>No saved journeys yet.</p>
+        <a class="btn btn-primary" th:href="@{/journeys/plan}">Plan a journey</a>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(entries)}">
+        <div class="table-wrap">
+            <table class="table table-small">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Route</th>
+                    <th>Trains</th>
+                    <th>Last result</th>
+                    <th>Saved</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${entries}">
+                    <td th:text="${e.travelDate()}">2026-12-26</td>
+                    <td th:text="${e.route()}">NGP → NDLS → ASR</td>
+                    <td th:text="${e.trains()}">12723, 12497</td>
+                    <td>
+                        <span class="badge" th:classappend="${'badge-' + e.level()}" th:text="${e.headline()}">Result</span>
+                        <br>
+                        <span class="muted" th:text="${'Confidence: ' + e.confidence()}">Confidence</span>
+                        <br>
+                        <span class="muted" th:text="${'Checked ' + e.checkedAt()}">Checked</span>
+                    </td>
+                    <td th:text="${e.savedAt()}">date</td>
+                    <td>
+                        <div class="row-actions">
+                            <form th:action="@{/journeys/plan}" method="post">
+                                <input type="hidden" name="travelDate" th:value="${e.travelDate()}">
+                                <th:block th:each="leg, st : ${e.legs()}">
+                                    <input type="hidden" th:name="${'legs[' + st.index + '].trainNumber'}" th:value="${leg.trainNumber}">
+                                    <input type="hidden" th:name="${'legs[' + st.index + '].boardStation'}" th:value="${leg.boardStation}">
+                                    <input type="hidden" th:name="${'legs[' + st.index + '].alightStation'}" th:value="${leg.alightStation}">
+                                </th:block>
+                                <button type="submit" class="btn btn-primary btn-small">Check again</button>
+                            </form>
+                            <form th:action="@{/history/{id}/delete(id=${e.id()})}" method="post">
+                                <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

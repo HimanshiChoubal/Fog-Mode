@@ -1,0 +1,20 @@
+entity User { role: String };
+entity Journey { owner: User };
+entity AdminArea;
+entity Service;
+entity Endpoint { readOnly: Bool, area: String };
+
+action "viewJourney", "saveJourney", "deleteJourney" appliesTo {
+    principal: [User],
+    resource: [Journey]
+};
+
+action "viewAdmin" appliesTo {
+    principal: [User],
+    resource: [AdminArea]
+};
+
+action "callInternal" appliesTo {
+    principal: [Service],
+    resource: [Endpoint]
+};

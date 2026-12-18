@@ -50,6 +50,20 @@ services:
       timeout: 5s
       retries: 10
 
+  policy-service:
+    build:
+      context: ..
+      dockerfile: policy-service/Dockerfile
+    container_name: policy-service
+    ports:
+      - "8002:8002"
+    environment:
+      - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-change-me-to-a-long-random-string}
+    volumes:
+      - ../policies:/policies:ro
+    networks:
+      - fog-net
+
   # Added in later steps:
   # backend:
   # ml-service:

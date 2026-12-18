@@ -73,3 +73,12 @@ def test_reassuring_words_on_a_risky_connection_are_rejected():
     facts, allowed = build_facts(make_response("red", 72, True))
     problems = validate(draft_from("About 72% chance of missing it, but it is safe. Train 12013."), facts, allowed)
     assert any("reassuring" in p for p in problems)
+
+def test_on_time_claim_is_rejected_when_a_delay_is_expected():
+    facts, allowed = build_facts(make_response("green", 0, False))
+    problems = validate(
+        draft_from("Under 1% chance of missing it, and both trains run on time.", headline="Your connections look OK."),
+        facts,
+        allowed,
+    )
+    assert any("on time" in p for p in problems)    

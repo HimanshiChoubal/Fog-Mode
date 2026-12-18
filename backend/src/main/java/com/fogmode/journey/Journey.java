@@ -12,12 +12,12 @@ public class Journey {
     private String travelDate;
     private String originStation;
     private String destinationStation;
-    private String freeText;
-    private String legsJson;
-    private String resultJson;
-    private String warningText;
+    private String legs;
+    private String headline;
+    private String worstLevel;
     private String confidence;
     private String createdAt;
+    private String checkedAt;
 
     public Journey() {
     }
@@ -64,36 +64,28 @@ public class Journey {
         this.destinationStation = destinationStation;
     }
 
-    public String getFreeText() {
-        return freeText;
+    public String getLegs() {
+        return legs;
     }
 
-    public void setFreeText(String freeText) {
-        this.freeText = freeText;
+    public void setLegs(String legs) {
+        this.legs = legs;
     }
 
-    public String getLegsJson() {
-        return legsJson;
+    public String getHeadline() {
+        return headline;
     }
 
-    public void setLegsJson(String legsJson) {
-        this.legsJson = legsJson;
+    public void setHeadline(String headline) {
+        this.headline = headline;
     }
 
-    public String getResultJson() {
-        return resultJson;
+    public String getWorstLevel() {
+        return worstLevel;
     }
 
-    public void setResultJson(String resultJson) {
-        this.resultJson = resultJson;
-    }
-
-    public String getWarningText() {
-        return warningText;
-    }
-
-    public void setWarningText(String warningText) {
-        this.warningText = warningText;
+    public void setWorstLevel(String worstLevel) {
+        this.worstLevel = worstLevel;
     }
 
     public String getConfidence() {
@@ -110,5 +102,13 @@ public class Journey {
 
     public void setCreatedAt(String createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getCheckedAt() {
+        return checkedAt;
+    }
+
+    public void setCheckedAt(String checkedAt) {
+        this.checkedAt = checkedAt;
     }
 }

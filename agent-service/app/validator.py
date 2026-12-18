@@ -14,7 +14,7 @@ SAFE_WORDS = [
     r"\bnothing to worry\b", r"\ball good\b", r"\blooks? ok\b",
 ]
 ALARM_WORDS = [r"\blikely to miss\b", r"\bhigh risk\b", r"\bdanger", r"\bprobably miss\b"]
-
+UNSUPPORTED_ON_TIME = [r"\bon time\b", r"\bon schedule\b", r"\bno delays?\b", r"\bpunctual", r"\bwithout delay"]
 
 def _any(patterns: List[str], text: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
@@ -94,6 +94,10 @@ def _check_connection(text: str, conn: dict, label: str) -> List[str]:
         if t not in allowed_trains:
             problems.append(f"{label}: train {t} is not part of this connection")
 
+    typical = [d["typical"] for d in (conn.get("firstTrainDelay"), conn.get("nextTrainDelay")) if d]
+    if any(t > 0 for t in typical) and _any(UNSUPPORTED_ON_TIME, text):
+        problems.append(f"{label}: says a train is on time, but the facts give a delay")
+
     if conn["level"] in ("red", "amber") and conn["alternatives"]:
         if str(conn["alternatives"][0]["train"]) not in text:
             problems.append(f"{label}: must name the first alternative train")
@@ -118,7 +122,9 @@ def validate(draft: WarningDraft, facts: dict, allowed: dict) -> List[str]:
         problems.append("headline: reassuring wording although a connection is at risk")
     if _any(OVERCONFIDENT, headline):
         problems.append("headline: overconfident wording")
-
+    typicals = [d["typical"] for c in conns for d in (c.get("firstTrainDelay"), c.get("nextTrainDelay")) if d]
+    if any(t > 0 for t in typicals) and _any(UNSUPPORTED_ON_TIME, headline):
+        problems.append("headline: says a train is on time, but the facts give a delay")
     by_leg = {c["fromLeg"]: c for c in conns}
     for item in draft.connections:
         conn = by_leg.get(item.fromLeg)

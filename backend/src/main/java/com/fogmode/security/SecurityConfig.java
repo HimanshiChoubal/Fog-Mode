@@ -21,10 +21,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, FogProperties props) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, FogProperties props, PolicyClient policy)
+            throws Exception {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/internal/**"))
-                .addFilterBefore(new InternalTokenFilter(props.services().internalToken()),
+                .addFilterBefore(new InternalTokenFilter(props.services().internalToken(), policy),
                         UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register", "/error").permitAll()
