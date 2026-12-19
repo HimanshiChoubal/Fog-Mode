@@ -8,6 +8,11 @@
     <h1>Create an account</h1>
 
     <form th:action="@{/register}" th:object="${form}" method="post" class="card form" novalidate>
+
+        <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+            <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</span>
+        </div>
+
         <label for="displayName">Name</label>
         <input type="text" id="displayName" th:field="*{displayName}" autocomplete="name">
         <span class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>

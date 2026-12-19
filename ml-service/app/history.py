@@ -23,20 +23,24 @@ def ping() -> bool:
 
 
 def fetch_history(train_number: str, station_code: str, before_date: date, limit: int = 400) -> List[dict]:
-    """Delay snapshots for one train at one station, newest first,
-    from run dates strictly before before_date."""
+    """Delay snapshots for one train at one station, newest first, from run dates strictly
+    before before_date. Mock rows are left out unless INCLUDE_MOCK=true, the same rule as training."""
+    query = {
+        "bool": {
+            "filter": [
+                {"term": {"trainNumber": train_number}},
+                {"term": {"stationCode": station_code}},
+                {"range": {"runDate": {"lt": before_date.isoformat()}}},
+            ]
+        }
+    }
+    if not settings.include_mock:
+        query["bool"]["must_not"] = [{"term": {"source": "mock"}}]
+
     body = {
         "size": limit,
         "sort": [{"runDate": "desc"}, {"snapshotTime": "desc"}],
-        "query": {
-            "bool": {
-                "filter": [
-                    {"term": {"trainNumber": train_number}},
-                    {"term": {"stationCode": station_code}},
-                    {"range": {"runDate": {"lt": before_date.isoformat()}}},
-                ]
-            }
-        },
+        "query": query,
     }
     res = get_client().search(index=settings.history_index, body=body)
     return [hit["_source"] for hit in res["hits"]["hits"]]

@@ -6,13 +6,20 @@
 
 <main class="container">
     <h1>Fog Mode</h1>
-    <p class="lead">Tell us your journey. We warn you, before you leave home, which connection you are about to miss and what to take instead.</p>
+    <p class="lead">Tell us your journey. Before you leave home, we warn you which train connection you are about to miss and what to take instead.</p>
+
+    <div class="alert alert-info" th:if="${dataThrough != null}">
+        Real train delay data in this demo runs through <strong th:text="${dataThrough}">12 Dec 2026</strong>.
+        For later travel dates the estimate is rough, and the result page says so.
+    </div>
 
     <div class="card">
-        <h2>Plan a journey</h2>
-        <p class="muted">Enter your trains and check your connections.</p>
-        <a class="btn btn-primary" th:href="@{/journeys/plan}">Plan a journey</a>
-        <a class="btn btn-secondary" th:href="@{/journeys/route}">Find routes</a>
+        <h2>Check a journey</h2>
+        <p class="muted">Enter your trains, or just describe your trip in a sentence.</p>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/journeys/plan}">Plan a journey</a>
+            <a class="btn btn-secondary" th:href="@{/journeys/route}">Find routes</a>
+        </div>
     </div>
 </main>
 </body>

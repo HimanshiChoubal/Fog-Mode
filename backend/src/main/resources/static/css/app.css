@@ -150,3 +150,20 @@ details summary { cursor: pointer; color: var(--muted); }
     .card { padding: 1rem; }
     .table th, .table td { padding: 0.35rem; }
 }
+
+.answer { border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1rem 0; border: 1px solid var(--border); background: #fff; }
+.answer-title { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+.answer-detail { margin-top: 0.4rem; font-size: 1.05rem; }
+.answer-good { background: #e8f6ee; border-color: #8fd1a9; color: #14532d; }
+.answer-warn { background: #fff4e0; border-color: #f0c36d; color: #7a4b00; }
+.answer-bad { background: #fdecec; border-color: #eba0a0; color: #7f1d1d; }
+.answer-unsure { background: #eef2f7; border-color: #bcc8d6; color: #26384d; }
+
+.leg-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; }
+.leg-head { margin-bottom: 0.4rem; }
+.leg-no { display: inline-block; background: #10202f; color: #fff; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.8rem; margin-right: 0.4rem; }
+.leg-line { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.15rem 0; }
+.time { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2rem; }
+
+.conn h2 { margin-bottom: 0.3rem; }
+.conn h3 { margin: 1rem 0 0.3rem; font-size: 1.05rem; }

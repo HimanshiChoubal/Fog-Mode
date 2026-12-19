@@ -53,7 +53,14 @@ public class AuthController {
                 "USER",
                 Instant.now().toString());
 
-        if (!users.create(user)) {
+        boolean created;
+        try {
+            created = users.create(user);
+        } catch (software.amazon.awssdk.core.exception.SdkException e) {
+            result.reject("unavailable", "The user database is not responding. Please try again in a minute.");
+            return "auth/register";
+        }
+        if (!created) {
             result.rejectValue("email", "duplicate", "An account with this email already exists");
             return "auth/register";
         }

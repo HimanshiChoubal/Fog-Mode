@@ -5,10 +5,13 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fogmode.config.FogProperties;
@@ -50,9 +53,13 @@ public class SavedJourneyService {
             DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm").withZone(ZoneId.of("Asia/Kolkata"));
 
     private final DynamoDbTable<Journey> table;
+    private final boolean memory;
+    private final ConcurrentHashMap<String, List<Journey>> mem = new ConcurrentHashMap<>();
 
-    public SavedJourneyService(DynamoDbEnhancedClient client, FogProperties props) {
+    public SavedJourneyService(DynamoDbEnhancedClient client, FogProperties props,
+                               @Value("${fog.storage.mode:dynamodb}") String mode) {
         this.table = client.table(props.aws().journeysTable(), TableSchema.fromBean(Journey.class));
+        this.memory = "memory".equalsIgnoreCase(mode);
     }
 
     public SaveResult save(String email, ValidatedJourney vj, JourneyAssessment assessment) {
@@ -86,7 +93,7 @@ public class SavedJourneyService {
         target.setHeadline(headlineFor(level));
         target.setConfidence(weakestConfidence(assessment));
         target.setCheckedAt(now);
-        table.putItem(target);
+        put(email, target);
         return update ? SaveResult.UPDATED : SaveResult.SAVED;
     }
 
@@ -102,10 +109,37 @@ public class SavedJourneyService {
     }
 
     public void delete(String email, String journeyId) {
+        if (memory) {
+            mem.computeIfPresent(email, (k, list) -> {
+                List<Journey> out = new ArrayList<>(list);
+                out.removeIf(j -> journeyId.equals(j.getJourneyId()));
+                return out;
+            });
+            return;
+        }
         table.deleteItem(Key.builder().partitionValue(email).sortValue(journeyId).build());
     }
 
+    private void put(String email, Journey journey) {
+        if (!memory) {
+            table.putItem(journey);
+            return;
+        }
+        mem.compute(email, (k, list) -> {
+            List<Journey> out = list == null ? new ArrayList<>() : new ArrayList<>(list);
+            out.removeIf(j -> journey.getJourneyId().equals(j.getJourneyId()));
+            out.add(journey);
+            return out;
+        });
+    }
+
     private List<Journey> listRaw(String email) {
+        if (memory) {
+            return mem.getOrDefault(email, List.of()).stream()
+                    .sorted(Comparator.comparing(Journey::getJourneyId).reversed())
+                    .limit(MAX_SAVED + 1L)
+                    .collect(Collectors.toList());
+        }
         PageIterable<Journey> pages = table.query(QueryEnhancedRequest.builder()
                 .queryConditional(QueryConditional.keyEqualTo(Key.builder().partitionValue(email).build()))
                 .scanIndexForward(false)

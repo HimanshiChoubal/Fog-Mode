@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Problem')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container narrow">
+    <h1 th:text="${status == 403 ? 'You cannot open this page' : (status == 404 ? 'Page not found' : 'Something went wrong')}">Something went wrong</h1>
+    <p th:if="${status == 403}">Your account is not allowed to see this page.</p>
+    <p th:if="${status == 404}">We could not find that page.</p>
+    <p th:if="${status != 403 and status != 404}">Please try again in a moment. If it keeps happening, tell whoever runs this demo.</p>
+    <p><a class="btn btn-primary" th:href="@{/}">Back to the start</a></p>
+</main>
+</body>
+</html>

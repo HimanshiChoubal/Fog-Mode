@@ -9,6 +9,7 @@
     <p class="muted">Check your train connections before you leave home.</p>
 
     <div class="alert alert-error" th:if="${param.error}">Invalid email or password.</div>
+    <div class="alert alert-error" th:if="${param.unavailable}">Login is temporarily unavailable because the user database is not responding. Please try again in a minute.</div>
     <div class="alert alert-info" th:if="${param.logout}">You have been logged out.</div>
     <div class="alert alert-success" th:if="${param.registered}">Account created. Please log in.</div>
 

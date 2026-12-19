@@ -8,11 +8,12 @@ _PROJECT_DIR = Path(__file__).resolve().parents[2]
 
 @dataclass(frozen=True)
 class Settings:
-    opensearch_url: str = os.getenv("OPENSEARCH_URL", "http://localhost:9201")
+    opensearch_url: str = os.getenv("OPENSEARCH_URL", "http://127.0.0.1:9201")
     history_index: str = os.getenv("OPENSEARCH_INDEX_HISTORY", "fog-delay-history")
     timetable_index: str = os.getenv("OPENSEARCH_INDEX_TIMETABLE", "fog-timetable")
     internal_token: str = os.getenv("INTERNAL_SERVICE_TOKEN", "change-me-to-a-long-random-string")
     model_version: str = "persistence-baseline-0.1"
+    include_mock: bool = os.getenv("INCLUDE_MOCK", "false").lower() == "true"
     model_store: str = os.getenv("MODEL_STORE", str(_SERVICE_DIR / "model_store"))
     aws_endpoint: str = os.getenv("AWS_ENDPOINT_URL", "http://localhost:4566")
     aws_region: str = os.getenv("AWS_DEFAULT_REGION", "ap-south-1")
