@@ -23,6 +23,8 @@ public class TimetableService {
             new ParameterizedTypeReference<>() {
             };
 
+    private static final long TTL_MILLIS = 120_000;
+
     public record Station(String code, String name, int minTransferMinutes, List<String> nearby) {
     }
 
@@ -37,16 +39,51 @@ public class TimetableService {
     private final RestClient os;
     private final FogProperties.Opensearch cfg;
 
+    private final TtlCache<Optional<Station>> stationCache = new TtlCache<>(TTL_MILLIS, 500);
+    private final TtlCache<List<Station>> stationListCache = new TtlCache<>(TTL_MILLIS, 4);
+    private final TtlCache<Optional<Train>> trainCache = new TtlCache<>(TTL_MILLIS, 500);
+    private final TtlCache<Set<String>> trainsAtCache = new TtlCache<>(TTL_MILLIS, 500);
+
     public TimetableService(@Qualifier("openSearchClient") RestClient os, FogProperties props) {
         this.os = os;
         this.cfg = props.opensearch();
     }
 
-    @SuppressWarnings("unchecked")
     public Optional<Station> findStation(String code) {
         if (code == null || code.isBlank()) {
             return Optional.empty();
         }
+        return stationCache.get(code, () -> loadStation(code));
+    }
+
+    public List<Station> listStations() {
+        return stationListCache.get("all", this::loadStations);
+    }
+
+    public Optional<Train> findTrain(String trainNumber) {
+        if (trainNumber == null || trainNumber.isBlank()) {
+            return Optional.empty();
+        }
+        return trainCache.get(trainNumber, () -> loadTrain(trainNumber));
+    }
+
+    public Set<String> trainNumbersAt(String stationCode) {
+        if (stationCode == null || stationCode.isBlank()) {
+            return Set.of();
+        }
+        return trainsAtCache.get(stationCode, () -> loadTrainsAt(stationCode));
+    }
+
+    /** Forget everything that was read. Needed after reloading the timetable, otherwise it expires within 2 minutes. */
+    public void clearCache() {
+        stationCache.clear();
+        stationListCache.clear();
+        trainCache.clear();
+        trainsAtCache.clear();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Optional<Station> loadStation(String code) {
         try {
             Map<String, Object> res = os.get()
                     .uri("/{index}/_doc/{id}", cfg.stationsIndex(), code)
@@ -61,7 +98,7 @@ public class TimetableService {
         }
     }
 
-    public List<Station> listStations() {
+    private List<Station> loadStations() {
         Map<String, Object> body = Map.of(
                 "size", 500,
                 "sort", List.of(Map.of("code", "asc")),
@@ -70,13 +107,10 @@ public class TimetableService {
         for (Map<String, Object> src : search(cfg.stationsIndex(), body)) {
             stations.add(toStation(src));
         }
-        return stations;
+        return List.copyOf(stations);
     }
 
-    public Optional<Train> findTrain(String trainNumber) {
-        if (trainNumber == null || trainNumber.isBlank()) {
-            return Optional.empty();
-        }
+    private Optional<Train> loadTrain(String trainNumber) {
         Map<String, Object> body = Map.of(
                 "size", 200,
                 "sort", List.of(Map.of("stopSequence", "asc")),
@@ -87,8 +121,7 @@ public class TimetableService {
         }
         Map<String, Object> first = sources.get(0);
         Set<String> runsOn = new HashSet<>();
-        Object runsRaw = first.get("runsOn");
-        if (runsRaw instanceof List<?> list) {
+        if (first.get("runsOn") instanceof List<?> list) {
             for (Object o : list) {
                 runsOn.add(String.valueOf(o).toUpperCase());
             }
@@ -107,14 +140,12 @@ public class TimetableService {
                 trainNumber,
                 str(first.get("trainName")),
                 str(first.get("trainType")),
-                runsOn,
-                stops));
+                Set.copyOf(runsOn),
+                List.copyOf(stops)));
     }
-    public Set<String> trainNumbersAt(String stationCode) {
+
+    private Set<String> loadTrainsAt(String stationCode) {
         Set<String> out = new HashSet<>();
-        if (stationCode == null || stationCode.isBlank()) {
-            return out;
-        }
         Map<String, Object> body = Map.of(
                 "size", 1000,
                 "_source", List.of("trainNumber"),
@@ -125,8 +156,9 @@ public class TimetableService {
                 out.add(String.valueOf(n));
             }
         }
-        return out;
+        return Set.copyOf(out);
     }
+
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> search(String index, Map<String, Object> body) {
         Map<String, Object> res = os.post()
@@ -161,7 +193,7 @@ public class TimetableService {
                 str(src.get("code")),
                 str(src.get("name")),
                 toInt(src.get("minTransferMinutes"), 30),
-                nearby);
+                List.copyOf(nearby));
     }
 
     private static String str(Object o) {

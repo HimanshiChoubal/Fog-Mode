@@ -15,10 +15,6 @@ SAFE_WORDS = [
 ]
 ALARM_WORDS = [r"\blikely to miss\b", r"\bhigh risk\b", r"\bdanger", r"\bprobably miss\b"]
 UNSUPPORTED_ON_TIME = [r"\bon time\b", r"\bon schedule\b", r"\bno delays?\b", r"\bpunctual", r"\bwithout delay"]
-
-
-
-
 LEVEL_CONTRADICTIONS = {
     "green": [r"(?<!not )\bat risk\b", r"\blikely to (?:be )?missed?\b", r"\bunlikely to make\b"],
     "amber": [r"\blikely ok\b", r"\blooks? (?:ok|fine)\b", r"\blikely to (?:be )?missed?\b"],
@@ -26,9 +22,6 @@ LEVEL_CONTRADICTIONS = {
     "unknown": [r"\blikely ok\b", r"\blooks? (?:ok|fine)\b", r"\bat risk\b", r"\blikely to (?:be )?missed?\b"],
 }
 
-levels = {c["level"] for c in conns}
-    if len(levels) == 1 and _any(LEVEL_CONTRADICTIONS.get(next(iter(levels)), []), headline):
-        problems.append("headline: wording contradicts the connection level")
 
 def _any(patterns: List[str], text: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
@@ -98,22 +91,22 @@ def _check_connection(text: str, conn: dict, label: str) -> List[str]:
 
     if _any(OVERCONFIDENT, text):
         problems.append(f"{label}: overconfident wording")
-    
-    if _any(LEVEL_CONTRADICTIONS.get(conn["level"], []), text):
-        problems.append(f"{label}: wording contradicts the connection's level ({conn['level']})")
     if conn["level"] in ("red", "amber") and _any(SAFE_WORDS, text):
         problems.append(f"{label}: reassuring wording on a risky connection")
     if conn["level"] == "green" and _any(ALARM_WORDS, text):
         problems.append(f"{label}: alarming wording on a connection that is likely OK")
 
+    typical = [d["typical"] for d in (conn.get("firstTrainDelay"), conn.get("nextTrainDelay")) if d]
+    if any(t > 0 for t in typical) and _any(UNSUPPORTED_ON_TIME, text):
+        problems.append(f"{label}: says a train is on time, but the facts give a delay")
+
+    if _any(LEVEL_CONTRADICTIONS.get(conn["level"], []), text):
+        problems.append(f"{label}: wording contradicts the connection's level ({conn['level']})")
+
     allowed_trains = set(conn["trains"])
     for t in re.findall(r"\b\d{5}\b", text):
         if t not in allowed_trains:
             problems.append(f"{label}: train {t} is not part of this connection")
-
-    typical = [d["typical"] for d in (conn.get("firstTrainDelay"), conn.get("nextTrainDelay")) if d]
-    if any(t > 0 for t in typical) and _any(UNSUPPORTED_ON_TIME, text):
-        problems.append(f"{label}: says a train is on time, but the facts give a delay")
 
     if conn["level"] in ("red", "amber") and conn["alternatives"]:
         if str(conn["alternatives"][0]["train"]) not in text:
@@ -139,9 +132,15 @@ def validate(draft: WarningDraft, facts: dict, allowed: dict) -> List[str]:
         problems.append("headline: reassuring wording although a connection is at risk")
     if _any(OVERCONFIDENT, headline):
         problems.append("headline: overconfident wording")
+
     typicals = [d["typical"] for c in conns for d in (c.get("firstTrainDelay"), c.get("nextTrainDelay")) if d]
     if any(t > 0 for t in typicals) and _any(UNSUPPORTED_ON_TIME, headline):
         problems.append("headline: says a train is on time, but the facts give a delay")
+
+    levels = {c["level"] for c in conns}
+    if len(levels) == 1 and _any(LEVEL_CONTRADICTIONS.get(next(iter(levels)), []), headline):
+        problems.append("headline: wording contradicts the connection level")
+
     by_leg = {c["fromLeg"]: c for c in conns}
     for item in draft.connections:
         conn = by_leg.get(item.fromLeg)

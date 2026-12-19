@@ -44,5 +44,8 @@ The calibration days were heavier than the test days, so the ranges are now a li
 | Agent text | `python eval\agent-consistency\run_agent_eval.py` | The agent never invents a train, asks when details are missing, and its text never disagrees with the numbers (`textMismatches` must be 0). It also reports how often the model's text passes the checker. |
 | Connection backtest | `python eval\connection_backtest.py` | Real pairs of trains at New Delhi, with what-if spare times, scored against what really happened (Brier score, precision and recall, reliability table) in `eval\calibration-reports` |
 | Unit tests | Maven tests, agent `pytest`, policy `pytest` | Risk engine, checker rules, the fixed template passing its own checker, Cedar decisions |
+| Model drift | `python eval\model_drift.py` | Whether the active model still beats persistence on the newest days (meaningful once live data keeps arriving) |
+| Feature and baseline logic | `python -m pytest -q` in `ml-service` | Features never read the target day or later, baseline behaviour, calibration keeps ranges ordered |
+| Agent parsing | `python -m pytest -q` in `agent-service` | The agent asks rather than guesses, and never uses a train number the passenger did not type |
 
 The backtest and agent-evaluation results are not in this document, because they depend on your run. Copy the numbers from the reports into your write-up.
