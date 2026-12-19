@@ -38,7 +38,14 @@ public class PlainLanguage {
         long rest = m % 60;
         return rest == 0 ? h + " h" : h + " h " + rest + " min";
     }
-
+ 
+        public String between(java.time.LocalDateTime from, java.time.LocalDateTime to) {
+        if (from == null || to == null) {
+            return "";
+        }
+        return duration(java.time.Duration.between(from, to).toMinutes());
+    }
+    
     public String late(Number minutes) {
         if (minutes == null) {
             return "at an unknown time";

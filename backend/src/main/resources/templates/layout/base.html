@@ -4,29 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | Fog Mode'">Fog Mode</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%86%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" th:href="@{/css/app.css}">
-    <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
 
-<nav th:fragment="navbar" class="navbar">
-    <a class="brand" th:href="@{/}">Fog Mode</a>
-    <div class="nav-links">
-        <th:block th:if="${currentUserEmail != null}">
-            <a th:href="@{/}">Home</a>
-            <a th:href="@{/history}">History</a>
-            <a th:if="${isAdmin}" th:href="@{/admin}">Admin</a>
-            <span class="nav-user" th:text="${currentUserEmail}">user@example.com</span>
-            <form th:action="@{/logout}" method="post" class="inline-form">
-                <button type="submit" class="btn btn-link">Log out</button>
-            </form>
-        </th:block>
-        <th:block th:if="${currentUserEmail == null}">
-            <a th:href="@{/login}">Log in</a>
-            <a th:href="@{/register}">Register</a>
-        </th:block>
-    </div>
-</nav>
+<header th:fragment="navbar">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">
+            <svg class="brand-logo" viewBox="0 0 48 32" aria-hidden="true">
+                <rect x="2" y="2" width="44" height="21" rx="9" fill="#f5b301"/>
+                <rect x="8" y="6" width="14" height="9" rx="2" fill="#0b2a4a"/>
+                <rect x="26" y="6" width="14" height="9" rx="2" fill="#0b2a4a"/>
+                <circle cx="12" cy="19" r="2" fill="#fff"/>
+                <circle cx="36" cy="19" r="2" fill="#fff"/>
+                <rect x="0" y="27" width="48" height="2" fill="#b9cde6"/>
+            </svg>
+            <span>Fog Mode<small>Know your connection before you leave</small></span>
+        </a>
+        <div class="nav-links">
+            <th:block th:if="${currentUserEmail != null}">
+                <a th:href="@{/journeys/plan}">Plan a journey</a>
+                <a th:href="@{/journeys/route}">Find routes</a>
+                <a th:href="@{/history}">My journeys</a>
+                <a th:if="${isAdmin}" th:href="@{/admin}">Admin</a>
+                <span class="nav-user" th:text="${currentUserEmail}">user@example.com</span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-link">Log out</button>
+                </form>
+            </th:block>
+            <th:block th:if="${currentUserEmail == null}">
+                <a th:href="@{/login}">Log in</a>
+                <a th:href="@{/register}">Register</a>
+            </th:block>
+        </div>
+    </nav>
+    <div class="track"></div>
+</header>
 
 </body>
 </html>

@@ -5,7 +5,7 @@
 <nav th:replace="~{layout/base :: navbar}"></nav>
 
 <main class="container narrow">
-    <h1>Log in</h1>
+    <h1>Board your journey</h1>
     <p class="muted">Check your train connections before you leave home.</p>
 
     <div class="alert alert-error" th:if="${param.error}">Invalid email or password.</div>
@@ -13,15 +13,18 @@
     <div class="alert alert-info" th:if="${param.logout}">You have been logged out.</div>
     <div class="alert alert-success" th:if="${param.registered}">Account created. Please log in.</div>
 
-    <form th:action="@{/login}" method="post" class="card form">
-        <label for="username">Email</label>
-        <input type="email" id="username" name="username" required autofocus autocomplete="username">
+    <div class="boarding-pass">
+        <div class="bp-head"><span>FOG MODE</span><span>BOARDING PASS</span></div>
+        <form th:action="@{/login}" method="post" class="form">
+            <label for="username">Email</label>
+            <input type="email" id="username" name="username" required autofocus autocomplete="username">
 
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required autocomplete="current-password">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
 
-        <button type="submit" class="btn btn-primary">Log in</button>
-    </form>
+            <button type="submit" class="btn btn-primary">Log in</button>
+        </form>
+    </div>
 
     <p class="muted">New here? <a th:href="@{/register}">Create an account</a></p>
 </main>

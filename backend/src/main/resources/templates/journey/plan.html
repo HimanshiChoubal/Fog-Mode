@@ -5,9 +5,9 @@
 <nav th:replace="~{layout/base :: navbar}"></nav>
 
 <main class="container">
-    <h1>Plan a journey</h1>
+    <h1>Plan your journey</h1>
+    <p class="muted">Type your trip in a sentence, or fill in the trains below. Add a second train to check a change.</p>
     <p class="muted">Don't know the trains? <a th:href="@{/journeys/route}">Find routes between two stations</a>.</p>
-    <p class="muted">Enter your trains. Add a second leg to check a connection.</p>
 
     <div class="alert alert-error" th:if="${!#lists.isEmpty(errors)}">
         <ul class="plain-list">
@@ -25,16 +25,16 @@
             <button type="submit" class="btn btn-primary">Check my journey</button>
         </form>
     </div>
-    <p class="muted">Or fill in the form:</p>
 
     <form th:action="@{/journeys/plan}" th:object="${form}" method="post" class="card form" novalidate>
+        <h2>Or fill in your trains</h2>
         <label>Travel date (the day you board your first train)
             <input type="date" th:field="*{travelDate}">
         </label>
 
         <div class="leg-row" th:each="i : ${#numbers.sequence(0, 2)}">
             <strong>
-                Leg <span th:text="${i + 1}">1</span>
+                Train <span th:text="${i + 1}">1</span>
                 <span class="muted" th:if="${i > 0}">(optional)</span>
             </strong>
             <div class="leg-grid">

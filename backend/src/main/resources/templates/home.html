@@ -5,20 +5,58 @@
 <nav th:replace="~{layout/base :: navbar}"></nav>
 
 <main class="container">
-    <h1>Fog Mode</h1>
-    <p class="lead">Tell us your journey. Before you leave home, we warn you which train connection you are about to miss and what to take instead.</p>
+    <section class="hero">
+        <h1>Don't miss your connection in the fog</h1>
+        <p class="lead">Tell us your journey. Before you leave home, we tell you which change you are about to miss and which train to take instead.</p>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/journeys/plan}">Check my journey</a>
+            <a class="btn btn-secondary" th:href="@{/journeys/route}">Find routes</a>
+        </div>
+        <div class="hero-fog"></div>
+        <svg class="hero-train" viewBox="0 0 420 70" aria-hidden="true">
+            <path d="M0 54 V22 Q0 8 14 8 H330 Q372 8 410 38 L418 48 V54 Z" fill="#ffffff"/>
+            <rect x="0" y="40" width="418" height="8" fill="#f5b301"/>
+            <g fill="#0b2a4a">
+                <rect x="14" y="16" width="28" height="15" rx="3"/>
+                <rect x="52" y="16" width="28" height="15" rx="3"/>
+                <rect x="90" y="16" width="28" height="15" rx="3"/>
+                <rect x="128" y="16" width="28" height="15" rx="3"/>
+                <rect x="166" y="16" width="28" height="15" rx="3"/>
+                <rect x="204" y="16" width="28" height="15" rx="3"/>
+                <rect x="242" y="16" width="28" height="15" rx="3"/>
+                <rect x="280" y="16" width="28" height="15" rx="3"/>
+                <path d="M338 16 H362 Q386 18 402 34 H338 Z"/>
+            </g>
+            <g fill="#33414f">
+                <circle cx="40" cy="58" r="7"/><circle cx="80" cy="58" r="7"/>
+                <circle cx="150" cy="58" r="7"/><circle cx="190" cy="58" r="7"/>
+                <circle cx="260" cy="58" r="7"/><circle cx="300" cy="58" r="7"/>
+                <circle cx="350" cy="58" r="7"/><circle cx="390" cy="58" r="7"/>
+            </g>
+        </svg>
+        <div class="track"></div>
+    </section>
 
     <div class="alert alert-info" th:if="${dataThrough != null}">
         Real train delay data in this demo runs through <strong th:text="${dataThrough}">12 Dec 2026</strong>.
         For later travel dates the estimate is rough, and the result page says so.
     </div>
 
-    <div class="card">
-        <h2>Check a journey</h2>
-        <p class="muted">Enter your trains, or just describe your trip in a sentence.</p>
-        <div class="actions">
-            <a class="btn btn-primary" th:href="@{/journeys/plan}">Plan a journey</a>
-            <a class="btn btn-secondary" th:href="@{/journeys/route}">Find routes</a>
+    <div class="steps">
+        <div class="step">
+            <div class="step-no">1</div>
+            <h3>Enter your trains</h3>
+            <p>Fill in the form, or write your trip in one sentence.</p>
+        </div>
+        <div class="step">
+            <div class="step-no">2</div>
+            <h3>We check the delays</h3>
+            <p>We estimate how late each train will be, using past delays and fog conditions.</p>
+        </div>
+        <div class="step">
+            <div class="step-no">3</div>
+            <h3>You get a clear answer</h3>
+            <p>Will you make your change, and which train to take if you won't.</p>
         </div>
     </div>
 </main>
